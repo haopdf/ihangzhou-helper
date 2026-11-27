@@ -115,11 +115,24 @@ async function readCMS() {
 }
 
 async function writeCMS(data) {
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token) { console.error('No BLOB_READ_WRITE_TOKEN'); return false; }
   try {
     data.lastModified = new Date().toISOString();
     data.version = (data.version || 0) + 1;
+  } catch (e) { console.error('CMS stamp error:', e.message); return false; }
+
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  // 本地开发降级：无 Blob token 时写回 data/cms.json，并刷新 DEFAULT_CMS 引用，
+  // 保证同一进程内后续 readCMS() 能读到刚写入的数据（线上有 token 时不走此分支）。
+  if (!token) {
+    try {
+      const localPath = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'cms.json');
+      fs.writeFileSync(localPath, JSON.stringify(data, null, 2), 'utf-8');
+      Object.keys(DEFAULT_CMS).forEach(k => delete DEFAULT_CMS[k]);
+      Object.assign(DEFAULT_CMS, data);
+      return true;
+    } catch (e) { console.error('Local CMS write error:', e.message); return false; }
+  }
+  try {
     const blob = await put(BLOB_KEY, JSON.stringify(data), {
       contentType: 'application/json',
       access: 'private',
@@ -135,7 +148,14 @@ const KW_BLOB_KEY = 'wechat-keywords.json';
 // 同步关键词到独立 Blob（小文件，wechat.js 专用读取）
 async function syncKeywords(keywords) {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token) return false;
+  // 本地开发降级：无 Blob token 时写入本地 wechat-keywords.json
+  if (!token) {
+    try {
+      const localPath = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'wechat-keywords.json');
+      fs.writeFileSync(localPath, JSON.stringify(keywords || [], null, 2), 'utf-8');
+      return true;
+    } catch (e) { console.error('Local keywords sync error:', e.message); return false; }
+  }
   try {
     const blob = await put(KW_BLOB_KEY, JSON.stringify(keywords || []), {
       contentType: 'application/json',
