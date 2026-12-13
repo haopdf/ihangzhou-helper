@@ -150,6 +150,8 @@ a { color: var(--primary); text-decoration: none; }
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%; max-width: 100%; box-sizing: border-box;
+  overflow: hidden;
   box-shadow: 0 2px 16px -4px rgba(31, 122, 90, 0.50);
 }
 
@@ -180,7 +182,7 @@ a { color: var(--primary); text-decoration: none; }
   display: flex;
   align-items: center;
   gap: 5px;
-  flex-shrink: 0;
+  flex: 1 1 auto; min-width: 0; overflow: hidden;
   cursor: default;
 }
 
@@ -3560,16 +3562,21 @@ html[data-theme="dark"] #themeBtn:hover {
   position: sticky; top: 0; z-index: 200;
   display: flex; align-items: center; gap: 10px;
   height: var(--hdr-h);
+  width: 100%; max-width: 100%; box-sizing: border-box;
+  overflow: hidden;
   padding: 0 14px;
   background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 55%, var(--primary-dark) 100%);
   box-shadow: 0 2px 16px -4px color-mix(in srgb, var(--primary) 45%, transparent);
 }
 
+/* 窄屏防溢出：品牌区可收缩，返回键/Logo 不缩，长标题单行省略 */
 .header-brand {
   display: inline-flex; align-items: center; gap: 6px;
-  flex-shrink: 0; cursor: pointer; text-decoration: none;
+  flex: 1 1 auto; min-width: 0; overflow: hidden;
+  cursor: pointer; text-decoration: none;
   color: #fff;
 }
+.header-brand > *:not(.header-title) { flex-shrink: 0; }
 .header-back {
   font-size: 16px; font-weight: 600; line-height: 1;
   width: 28px; height: 28px;
@@ -3584,6 +3591,8 @@ html[data-theme="dark"] #themeBtn:hover {
 .header-title {
   font-size: 16px; font-weight: 700; letter-spacing: 0.2px;
   color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .header-search {

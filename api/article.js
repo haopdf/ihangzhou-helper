@@ -131,7 +131,7 @@ function renderHtml(article, slug) {
     mainEntityOfPage: { '@type': 'WebPage', '@id': url }
   };
 
-  const ASSET_VER = '4622427285';
+  const ASSET_VER = '07f778bd60';
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -150,7 +150,7 @@ function renderHtml(article, slug) {
 <link rel="stylesheet" href="/css/style.min.css?v=${ASSET_VER}">
 <script>window.IHZ_PAGE = { title: ${JSON.stringify(String(title).slice(0, 24))}, icon: '📄' };</script>
 <style>
-.wrap{max-width:760px;margin:0 auto;padding:24px 16px 96px;line-height:1.8;color:#1f2937}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 96px;line-height:1.8;color:#1f2937;overflow-wrap:anywhere;word-break:break-word}
 .wrap h1{font-size:28px;line-height:1.3;margin:.4em 0}
 .wrap h2{font-size:22px;margin:1.4em 0 .6em}
 .wrap h3{font-size:18px;margin:1.2em 0 .5em}
