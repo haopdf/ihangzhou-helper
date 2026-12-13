@@ -67,7 +67,16 @@ async function apiArticles() {
     const { get } = await import('@vercel/blob');
     const r = await get('articles-manifest.json', { access: 'private', useCache: false });
     if (!r) return [];
-    const arr = JSON.parse(await r.text());
+    // @vercel/blob v2 的 get() 返回流式结果（无 .text()），用 reader 读成字符串
+    const reader = r.stream.getReader();
+    const chunks = [];
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) chunks.push(value);
+    }
+    const text = Buffer.concat(chunks).toString('utf-8');
+    const arr = JSON.parse(text);
     return (arr || []).filter(m => m.status !== 'draft').map(m => m.slug);
   } catch (e) {
     console.warn('  (跳过 API 文章清单读取：', e.message, ')');
