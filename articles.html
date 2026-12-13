@@ -336,6 +336,87 @@
     // 清理分类名（去掉开头的 "01-" "02-" 等编号）
     function cleanCat(c) { return c.replace(/^\d+[-_\s]+/, '').replace('系列','').trim(); }
 
+    // 排序：API 新文章始终置顶（按发布时间倒序），其余沿用原「字数多的在前」
+    function sortArticles(a, b) {
+      if (a.isNew || b.isNew) {
+        if (a.isNew && !b.isNew) return -1;
+        if (!a.isNew && b.isNew) return 1;
+        return String(b.pub || '').localeCompare(String(a.pub || ''));
+      }
+      return b.words - a.words;
+    }
+
+    // 统计分类并整体刷新（初始渲染与合并 API 新文章后共用）
+    function rebuildStatsAndRender() {
+      // 统计分类
+      CAT_STATS = {};
+      ALL_ARTICLES.forEach(function(a){
+        CAT_STATS[a.catClean] = (CAT_STATS[a.catClean] || 0) + 1;
+      });
+      SORTED_CATS = Object.keys(CAT_STATS).sort(function(a,b){ return CAT_STATS[b] - CAT_STATS[a]; });
+
+      var totalEl = document.getElementById('artTotalCount');
+      if (totalEl) totalEl.textContent = '📖 ' + ALL_ARTICLES.length + ' 篇文章';
+      var catCountEl = document.getElementById('artCatCount');
+      if (catCountEl) catCountEl.textContent = '📂 ' + SORTED_CATS.length + ' 个分类';
+
+      // 初始化分类面板
+      updateCurrentCatLabel();
+      renderCatSheet();
+
+      // URL 参数 ?cat= 自动选中分类
+      var autoCat = PAGE_PARAMS.get('cat');
+      if (autoCat && CAT_STATS[autoCat]) {
+        ACTIVE_CAT = autoCat;
+        updateCurrentCatLabel();
+        renderCatSheet();
+      }
+
+      render();
+    }
+
+    // 拉取 API 发布的最新文章（/api/articles），合并进列表并置顶显示
+    function loadNewArticles() {
+      fetch('/api/articles?status=published')
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(d){
+          if (!d || !Array.isArray(d.data) || !d.data.length) return;
+          var have = {};
+          ALL_ARTICLES.forEach(function(a){ have[a.slug] = true; });
+          d.data.forEach(function(m){
+            if (have[m.slug]) return;
+            ALL_ARTICLES.push({
+              slug: m.slug,
+              title: m.title || m.slug,
+              cat: m.cat || '未分类',
+              summary: m.summary || '',
+              words: 0,
+              pub: m.publishedAt || m.updatedAt || '',
+              url: '/p/' + encodeURIComponent(m.slug),
+              isNew: true,
+              catClean: cleanCat(String(m.cat || '未分类').split(' / ')[0])
+            });
+          });
+          rebuildStatsAndRender();
+        })
+        .catch(function(){ /* 拉取失败仅显示静态文章 */ });
+    }
+
+    // 文章卡片 HTML（链接、日期、「最新」标识）
+    function articleItemHtml(a) {
+      var href = a.url || ('articles/' + a.slug + '.html');
+      var meta = '<span>📂 ' + esc(a.catClean) + '</span>';
+      if (a.isNew) {
+        if (a.pub) meta += '<span>🕒 ' + esc(String(a.pub).slice(0, 10)) + '</span>';
+        meta += '<span style="color:#e0533d;font-weight:700">最新</span>';
+      } else {
+        meta += '<span>📖 ' + Math.round((a.words || 0) / 100) / 10 + 'k 字</span>';
+      }
+      return '<div class="art-item-title">' + esc(a.title) + '</div>' +
+             '<div class="art-item-meta">' + meta + '</div>' +
+             '<div class="art-item-summary">' + esc(a.summary) + '</div>';
+    }
+
     // ========== 分类面板逻辑 ==========
     var sheetOverlay = document.getElementById('catSheetOverlay');
     var sheet = document.getElementById('catSheet');
@@ -445,16 +526,50 @@
     }
 
     // ========== 数据加载 ==========
+    // 后台 CMS（/api/articles）发布的文章：list 里没有正文，但标题/分类/摘要/封面都有，
+    // 链接走 /p/<slug>；历史静态文章仍走 articles/<slug>.html。
+    function fetchCmsArticles() {
+      return fetch('/api/articles?limit=500')
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){
+          if (!j || !Array.isArray(j.data)) return [];
+          return j.data
+            .filter(function(a){ return a && a.slug && a.title && a.status !== 'draft'; })
+            .map(function(a){
+              return {
+                slug: a.slug,
+                title: a.title,
+                cat: a.cat || '未分类',
+                summary: a.summary || '',
+                words: a.words || 0,
+                url: '/p/' + encodeURIComponent(a.slug),
+                date: (a.publishedAt || '').slice(5, 10),
+                publishedAt: a.publishedAt || '',
+                cms: true
+              };
+            });
+        })
+        .catch(function(){ return []; });
+    }
+
     function loadArticles() {
       document.getElementById('artList').innerHTML = '<div class="art-empty">加载中...</div>';
-      fetch('articles/index.json')
-        .then(function(r){
+      Promise.all([
+        fetch('articles/index.json').then(function(r){
           if (!r.ok) throw new Error('HTTP ' + r.status);
           return r.json();
-        })
-        .then(function(data){
-          ALL_ARTICLES = data.map(function(a){
-            return Object.assign({}, a, { catClean: cleanCat(a.cat.split(' / ')[0]) });
+        }),
+        fetchCmsArticles()
+      ])
+        .then(function(res){
+          var data = res[0], cms = res[1];
+          var seen = {};
+          ALL_ARTICLES = cms.concat(data).filter(function(a){
+            if (!a || !a.slug || seen[a.slug]) return false;
+            seen[a.slug] = 1;
+            return true;
+          }).map(function(a){
+            return Object.assign({}, a, { catClean: cleanCat(String(a.cat || '未分类').split(' / ')[0]) });
           });
 
           // 统计分类
@@ -503,11 +618,18 @@
 
       FILTERED = ALL_ARTICLES.filter(function(a){
         if (ACTIVE_CAT !== 'all' && a.catClean !== ACTIVE_CAT) return false;
-        if (q && (a.title.toLowerCase().indexOf(q) < 0) && (a.summary.toLowerCase().indexOf(q) < 0) && (a.catClean.toLowerCase().indexOf(q) < 0)) return false;
+        if (q && (a.title.toLowerCase().indexOf(q) < 0) && (String(a.summary || '').toLowerCase().indexOf(q) < 0) && (a.catClean.toLowerCase().indexOf(q) < 0)) return false;
         return true;
       });
 
-      FILTERED.sort(function(a,b){ return b.words - a.words; });
+      // 后台发布的文章按发布时间倒序排在最前，历史静态文章仍按字数排序
+      FILTERED.sort(function(a,b){
+        if (a.cms || b.cms) {
+          if (a.cms && b.cms) return String(b.publishedAt || '').localeCompare(String(a.publishedAt || ''));
+          return a.cms ? -1 : 1;
+        }
+        return b.words - a.words;
+      });
 
       document.getElementById('artList').innerHTML = '';
       renderPage();
@@ -567,13 +689,13 @@
           fallback.forEach(function(a){
             var el = document.createElement('a');
             el.className = 'art-item';
-            el.href = 'articles/' + a.slug + '.html';
+            el.href = a.url || ('articles/' + a.slug + '.html');
             el.dataset.track = a.title;
             el.dataset.trackCat = '故事';
             el.innerHTML =
               '<div class="art-item-title">' + a.title + '</div>' +
-              '<div class="art-item-meta"><span>📂 ' + a.catClean + '</span><span>📖 ' + Math.round(a.words/100)/10 + 'k 字</span></div>' +
-              '<div class="art-item-summary">' + a.summary + '</div>';
+              '<div class="art-item-meta"><span>📂 ' + a.catClean + '</span><span>' + (a.cms ? '🕒 ' + (a.date || '') : '📖 ' + Math.round(a.words/100)/10 + 'k 字') + '</span></div>' +
+              '<div class="art-item-summary">' + (a.summary || '') + '</div>';
             list.appendChild(el);
           });
         } else {
@@ -585,13 +707,13 @@
       items.forEach(function(a){
         var el = document.createElement('a');
         el.className = 'art-item';
-        el.href = 'articles/' + a.slug + '.html';
+        el.href = a.url || ('articles/' + a.slug + '.html');
         el.dataset.track = a.title;
         el.dataset.trackCat = '故事';
         el.innerHTML =
           '<div class="art-item-title">' + a.title + '</div>' +
-          '<div class="art-item-meta"><span>📂 ' + a.catClean + '</span><span>📖 ' + Math.round(a.words/100)/10 + 'k 字</span></div>' +
-          '<div class="art-item-summary">' + a.summary + '</div>';
+          '<div class="art-item-meta"><span>📂 ' + a.catClean + '</span><span>' + (a.cms ? '🕒 ' + (a.date || '') : '📖 ' + Math.round(a.words/100)/10 + 'k 字') + '</span></div>' +
+          '<div class="art-item-summary">' + (a.summary || '') + '</div>';
         list.appendChild(el);
       });
 
@@ -611,7 +733,7 @@
       var btn = document.getElementById('deepSearchBtn');
       if (btn) { btn.textContent = '🔍 搜索中...'; btn.disabled = true; }
 
-      var pending = ALL_ARTICLES.filter(function(a){ return !deepSearchCache.hasOwnProperty(a.slug); });
+      var pending = ALL_ARTICLES.filter(function(a){ return !a.cms && !deepSearchCache.hasOwnProperty(a.slug); });
       var loaded = 0;
 
       function loadBatch(items) {
@@ -649,7 +771,14 @@
       });
 
       FILTERED = results.slice();
-      FILTERED.sort(function(a,b){ return b.words - a.words; });
+      // 后台发布的文章按发布时间倒序排在最前，历史静态文章仍按字数排序
+      FILTERED.sort(function(a,b){
+        if (a.cms || b.cms) {
+          if (a.cms && b.cms) return String(b.publishedAt || '').localeCompare(String(a.publishedAt || ''));
+          return a.cms ? -1 : 1;
+        }
+        return b.words - a.words;
+      });
       CURRENT_PAGE = 0;
 
       var list = document.getElementById('artList');

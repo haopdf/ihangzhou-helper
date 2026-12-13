@@ -116,6 +116,8 @@ function renderHtml(article, slug) {
   const url = `${SITE_ORIGIN}/p/${encodeURIComponent(slug)}`;
   const body = article.html ? article.html : md2html(article.markdown || '');
   const cat = article.cat || '未分类';
+  // 分类展示去掉「01-」「系列」等前缀，与列表页分类 tab 的命名保持一致
+  const catClean = cat.split(' / ')[0].replace(/^\d+[-_\s]+/, '').replace('系列', '').trim() || '未分类';
   const published = (article.publishedAt || '').slice(0, 10);
 
   const jsonld = {
@@ -173,7 +175,7 @@ function renderHtml(article, slug) {
 <main class="wrap">
 <a href="/articles.html" class="back">← 返回文章列表</a>
 <h1>${escapeHtml(title)}</h1>
-<div class="meta">${escapeHtml(cat)}${published ? ' · ' + published : ''}</div>
+<div class="meta"><a href="/articles.html?cat=${encodeURIComponent(catClean)}">📂 ${escapeHtml(catClean)}</a>${published ? ' · ' + published : ''}</div>
 ${cover ? `<img class="cover" src="${escapeHtml(cover)}" alt="${escapeHtml(title)}">` : ''}
 ${body}
 <div class="article-footer">
