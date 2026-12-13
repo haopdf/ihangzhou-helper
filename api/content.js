@@ -429,8 +429,9 @@ export default async (req, res) => {
           // 维护工具：把存量文章中的微信外链图转存到本站 Blob（幂等，可分批）。
           // 微信 CDN 图片在站外直接引用会显示「未经允许不可引用」，需要代理读取。
           var maxArticles = data && Number(data.maxArticles) > 0 ? Number(data.maxArticles) : 0;
+          var offset = data && Number(data.offset) > 0 ? Number(data.offset) : 0;
           try {
-            var reReport = await rehostArticleSet({ concurrency: 2, maxArticles: maxArticles });
+            var reReport = await rehostArticleSet({ concurrency: 2, maxArticles: maxArticles, offset: offset });
             return res.status(200).json({ success: true, report: reReport });
           } catch (e) {
             console.error('[content] rehostImages 失败:', e.message);
