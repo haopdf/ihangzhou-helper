@@ -190,13 +190,15 @@ if (leftovers.length) {
 }
 console.log('  校验通过：所有带版本号的引用均已指向压缩产物');
 
-// ---------- 6) 生成 api/cms-base.js（微信关键词基础层，随函数静态打包）----------
+// ---------- 6) 生成 lib/cms-base.js（微信关键词基础层，随函数静态打包）----------
 // 背景：data/cms.json 已移出部署包，api/wechat.js 运行时 require('../data/cms.json') 恒为 null，
 // 导致线上基础层词数为 0、关键词 100% 依赖 Blob 覆盖层。这里构建期生成精简副本
 // （只保留 wechatKeywords / wechatWelcome / wechatMenu），由 wechat.js 静态 import，
 // 即使 Blob 读取失败或覆盖层为空，git 版本的关键词依然生效。
+// 注意：必须放在 lib/ 等非函数目录——Vercel 会把 api/ 下每个 .js 都当作 Serverless Function，
+// 非 handler 文件会导致部署阶段校验失败。
 const cmsSrc = path.join(ROOT, 'data', 'cms.json');
-const cmsOut = path.join(ROOT, 'api', 'cms-base.js');
+const cmsOut = path.join(ROOT, 'lib', 'cms-base.js');
 try {
   const cms = JSON.parse(fs.readFileSync(cmsSrc, 'utf8'));
   const slim = {
@@ -205,7 +207,7 @@ try {
     wechatMenu: cms.wechatMenu || null,
   };
   fs.writeFileSync(cmsOut, '// 由 build-assets.mjs 从 data/cms.json 生成，请勿手改\nexport default ' + JSON.stringify(slim) + ';\n');
-  console.log(`  api/cms-base.js：基础层关键词 ${slim.wechatKeywords.length} 条`);
+  console.log(`  lib/cms-base.js：基础层关键词 ${slim.wechatKeywords.length} 条`);
 } catch (e) {
-  console.warn(`  [build-assets] api/cms-base.js 生成失败：${e.message}`);
+  console.warn(`  [build-assets] lib/cms-base.js 生成失败：${e.message}`);
 }

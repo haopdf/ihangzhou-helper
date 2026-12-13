@@ -2,9 +2,9 @@
 // 功能：URL 验证 / 消息回调 / 智能关键词匹配 / 图文回复 / 菜单同步
 // 依赖：@vercel/blob（读取关键词数据，独立存储，快 100 倍）
 import { get, put } from '@vercel/blob';
-// 基础层数据：构建脚本由 data/cms.json 生成（api/cms-base.js，仅含 wechatKeywords/wechatWelcome/wechatMenu），
+// 基础层数据：构建脚本由 data/cms.json 生成（lib/cms-base.js，仅含 wechatKeywords/wechatWelcome/wechatMenu），
 // 随函数静态打包，保证 Blob 覆盖层缺失或读取失败时关键词仍可生效。
-import baseCms from './cms-base.js';
+import baseCms from '../lib/cms-base.js';
 import { checkAdminAuth, getWechatToken } from '../lib/auth.js';
 // 配置：环境变量 WECHAT_TOKEN（签名验证）、WX_APPID/WX_SECRET（菜单同步可选）
 
