@@ -210,7 +210,7 @@ export default async function handler(req, res) {
     return res.status(404).send('<h1>404</h1><p>文章不存在或已删除</p><p><a href="/articles.html">返回列表</a></p>');
   }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, max-age=600');
+  res.setHeader('Cache-Control', 'public, max-age=60');
   return res.status(200).send(renderHtml(article, slug));
 }
 
