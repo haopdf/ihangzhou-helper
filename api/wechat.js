@@ -368,6 +368,23 @@ async function syncMenu(menuConfig) {
 }
 
 // ========== 消息处理主逻辑 ==========
+// 未匹配关键词时的兜底回复：默认返回必达文本；仅当基础层显式开启 wechatAiTransfer 时才转接官方 AI
+// （transfer_biz_ai_ivr 依赖账号已开通「智能回复/AI 分身」能力，未开通时微信不下发任何内容，用户侧表现为“没有回复”）
+function unmatchedReply(toUser, fromUser) {
+  if (baseCms && baseCms.wechatAiTransfer === true) {
+    const ts = Math.floor(Date.now() / 1000);
+    return '<xml>' +
+      '<ToUserName><![CDATA[' + toUser + ']]></ToUserName>' +
+      '<FromUserName><![CDATA[' + fromUser + ']]></FromUserName>' +
+      '<CreateTime>' + ts + '</CreateTime>' +
+      '<MsgType><![CDATA[transfer_biz_ai_ivr]]></MsgType>' +
+      '</xml>';
+  }
+  const fallback = (baseCms && baseCms.wechatFallbackText) ||
+    '抱歉，小杭没太明白你的意思～可以试试：天气、公积金、集采药价、限行；发送「帮助」查看全部指令。';
+  return genTextReply(toUser, fromUser, fallback);
+}
+
 async function handleMessage(msg, keywords) {
   const toUser = msg.FromUserName;
   const fromUser = msg.ToUserName;
@@ -404,22 +421,12 @@ async function handleMessage(msg, keywords) {
     const kw = matchKeyword(text, keywords);
     if (kw) return genReply(toUser, fromUser, kw);
 
-    // 未匹配：转接微信AI回复
-    return '<xml>' +
-      '<ToUserName><![CDATA[' + toUser + ']]></ToUserName>' +
-      '<FromUserName><![CDATA[' + fromUser + ']]></FromUserName>' +
-      '<CreateTime>' + Math.floor(Date.now() / 1000) + '</CreateTime>' +
-      '<MsgType><![CDATA[transfer_biz_ai_ivr]]></MsgType>' +
-      '</xml>';
+    // 未匹配：默认返回必达文本兜底（官方 AI 转接对未开通账号无效，会导致用户完全收不到回复）
+    return unmatchedReply(toUser, fromUser);
   }
 
-  // 其他消息类型：也转接AI
-  return '<xml>' +
-    '<ToUserName><![CDATA[' + toUser + ']]></ToUserName>' +
-    '<FromUserName><![CDATA[' + fromUser + ']]></FromUserName>' +
-    '<CreateTime>' + Math.floor(Date.now() / 1000) + '</CreateTime>' +
-    '<MsgType><![CDATA[transfer_biz_ai_ivr]]></MsgType>' +
-    '</xml>';
+  // 其他消息类型：同样走兜底策略，避免静默无回复
+  return unmatchedReply(toUser, fromUser);
 }
 
 // ========== Vercel Serverless Function 入口 ==========

@@ -205,6 +205,8 @@ try {
     wechatKeywords: Array.isArray(cms.wechatKeywords) ? cms.wechatKeywords : [],
     wechatWelcome: cms.wechatWelcome || null,
     wechatMenu: cms.wechatMenu || null,
+    wechatAiTransfer: cms.wechatAiTransfer === true,
+    wechatFallbackText: typeof cms.wechatFallbackText === 'string' ? cms.wechatFallbackText : '',
   };
   fs.writeFileSync(cmsOut, '// 由 build-assets.mjs 从 data/cms.json 生成，请勿手改\nexport default ' + JSON.stringify(slim) + ';\n');
   console.log(`  lib/cms-base.js：基础层关键词 ${slim.wechatKeywords.length} 条`);
