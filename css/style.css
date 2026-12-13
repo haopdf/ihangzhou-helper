@@ -1649,7 +1649,6 @@ span.logo-icon {
   .channel-header {
     border-radius: var(--radius-lg);
   }
-  .art-hero,
   .art-search {
     border-radius: 0;
   }
@@ -3910,9 +3909,9 @@ body { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 12px); }
 .ch-hero {
   max-width: 1180px;
   margin: 0 auto;
-  border-radius: 0;
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  padding: 20px 16px;
+  padding: 24px 20px;
   min-height: 180px;
   display: flex;
   flex-direction: column;
@@ -3920,7 +3919,8 @@ body { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 12px); }
 }
 @media (max-width: 1023px) {
   .ch-hero {
-    max-width: 100%;
+    /* 移动端左右各留 16px  gutter，圆角卡片悬浮在背景上 */
+    max-width: calc(100% - 32px);
   }
 }
 @media (min-width: 768px) {
