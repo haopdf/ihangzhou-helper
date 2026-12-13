@@ -65,6 +65,8 @@ function md2html(md) {
     if (/^```/.test(line)) { flush(); inCode = !inCode; if (inCode) html += '<pre><code>'; else html += '</code></pre>\n'; continue; }
     if (inCode) { html += escapeHtml(line) + '\n'; continue; }
     if (!line.trim()) { flush(); continue; }
+    // 分隔线：--- / *** / ___（Markdown thematic break）→ <hr>
+    if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) { flush(); html += '<hr>\n'; continue; }
     const h = line.match(/^(#{1,4})\s+(.*)$/);
     if (h) { flush(); const lv = h[1].length; html += `<h${lv}>${inline(h[2])}</h${lv}>\n`; continue; }
     if (isRow(line) && i + 1 < lines.length && isSep(lines[i + 1])) {
@@ -163,6 +165,7 @@ function renderHtml(article, slug) {
 .wrap table{border-collapse:collapse;width:100%;margin:1em 0;font-size:14px;display:block;overflow-x:auto}
 .wrap th,.wrap td{border:1px solid #e5e7eb;padding:8px 10px;text-align:left;white-space:nowrap}
 .wrap th{background:#f8fafc;font-weight:600}
+.wrap hr{border:none;border-top:1px solid #e5e7eb;margin:1.6em 0}
 .article-footer{text-align:center;margin-top:36px;padding-top:18px;border-top:1px solid #eee;font-size:12px;color:#8a94a6;line-height:1.9}
 </style>
 </head>
