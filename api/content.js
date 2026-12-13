@@ -199,6 +199,7 @@ const UPLOAD_EXT_MAP = {
   'image/avif': 'avif',
   'image/svg+xml': 'svg'
 };
+const EXT_TO_MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', svg: 'image/svg+xml' };
 
 function uploadExtFromName(name) {
   var m = /\.([A-Za-z0-9]{1,8})$/.exec(String(name || ''));
@@ -260,16 +261,54 @@ async function handleImageUpload(req, res) {
   var ym = now.getUTCFullYear() + '/' + String(now.getUTCMonth() + 1).padStart(2, '0');
   var key = 'uploads/' + ym + '/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
   try {
-    var result = await put(key, buf, {
-      access: 'public',
+    await put(key, buf, {
+      access: 'private', // Blob store 为私有；公网读取走 /u/<key> 代理
       contentType: mime,
       addRandomSuffix: false,
       allowOverwrite: false
     });
-    return res.status(200).json({ success: true, url: result.url, key: key, size: buf.length, contentType: mime });
+    // 返回站点内代理地址（原 Blob URL 无法匿名访问）
+    return res.status(200).json({
+      success: true,
+      url: SITE_ORIGIN + '/u/' + key,
+      key: key,
+      size: buf.length,
+      contentType: mime
+    });
   } catch (e) {
     console.error('图片上传失败:', e.message);
-    return res.status(500).json({ success: false, error: '上传失败：' + e.message });
+    return res.status(500).json({ success: false, error: '上传失败' });
+  }
+}
+
+// GET /u/<key>（经 vercel.json 重写为 /api/content?type=imageGet）：
+// 从私有 Blob 读取图片并以正确 Content-Type 输出，供 <img>/微信等直接引用。
+async function handleImageServe(req, res) {
+  var key = String(req.query.key || '');
+  if (!/^uploads\/[A-Za-z0-9._/-]+$/.test(key)) {
+    return res.status(400).json({ success: false, error: '非法路径' });
+  }
+  try {
+    var result = await get(key, { access: 'private', useCache: false });
+    if (!result) return res.status(404).json({ success: false, error: '图片不存在' });
+    var mime = result.contentType || '';
+    if (!mime) {
+      var em = /\.([A-Za-z0-9]{1,8})$/.exec(key);
+      mime = (em && EXT_TO_MIME[em[1].toLowerCase()]) || 'application/octet-stream';
+    }
+    res.setHeader('Content-Type', mime);
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    var reader = result.stream.getReader();
+    while (true) {
+      var r = await reader.read();
+      if (r.done) break;
+      res.write(r.value);
+    }
+    return res.end();
+  } catch (e) {
+    console.error('图片读取失败:', e.message);
+    return res.status(500).json({ success: false, error: '读取失败' });
   }
 }
 
@@ -283,6 +322,11 @@ export default async (req, res) => {
   // /api/upload（经 vercel.json 重写为 /api/content?type=image）
   if (req.query && req.query.type === 'image') {
     return await handleImageUpload(req, res);
+  }
+
+  // /u/<key>（经 vercel.json 重写为 /api/content?type=imageGet）：图片代理读取
+  if (req.method === 'GET' && req.query && req.query.type === 'imageGet') {
+    return await handleImageServe(req, res);
   }
 
   if (req.method === 'GET') {

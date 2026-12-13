@@ -5,6 +5,7 @@
   "installCommand": "npm install",
   "routes": [
     { "src": "/api/upload", "dest": "/api/content?type=image" },
+    { "src": "/u/(.*)", "dest": "/api/content?type=imageGet&key=$1" },
     { "src": "/api/(.*)", "dest": "/api/$1" },
     { "src": "/healthz", "dest": "/api/health" },
     { "src": "/p/(.*)", "dest": "/api/article?id=$1" },

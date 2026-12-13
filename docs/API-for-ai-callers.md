@@ -46,9 +46,11 @@ curl -s -X POST "https://www.ihangzhou.net/api/upload" \
 
 成功响应：
 ```json
-{ "success": true, "url": "https://<blob-host>/uploads/2026/12/lx3abc-1a2b3c4d.png",
+{ "success": true, "url": "https://www.ihangzhou.net/u/uploads/2026/12/lx3abc-1a2b3c4d.png",
   "key": "uploads/2026/12/lx3abc-1a2b3c4d.png", "size": 12345, "contentType": "image/png" }
 ```
+
+说明：图片存储在私有 Blob，`url` 是站点代理地址（`/u/<key>`），可直接用于 `<img src>`、微信封面等；该地址长期有效。
 
 限制与错误：单文件 ≤ 4MB；仅支持 png/jpg/gif/webp/avif/svg（其他返回 415）；需 Bearer 密码（401）。
 

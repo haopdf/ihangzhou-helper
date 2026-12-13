@@ -103,7 +103,8 @@ Content-Type: image/png        # 或 image/jpeg / gif / webp / avif / svg+xml
 Body: 文件原始字节（也支持 application/json：{"name":"x.png","type":"image/png","data":"<base64>"}）
 ```
 单文件 ≤ 4MB。成功返回 `{ success:true, url, key, size, contentType }`，把 `url` 填进文章的 `cover`
-或正文 `<img src>` 即可。
+或正文 `<img src>` 即可。注意：Blob 为私有库，`url` 形如 `https://www.ihangzhou.net/u/<key>`，
+经站点代理读取，可公开访问；请直接使用该返回的 `url`，不要改用 Blob 原始地址。
 
 ### 批量新增微信关键词自动回复
 ```
