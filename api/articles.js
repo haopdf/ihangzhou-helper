@@ -31,6 +31,19 @@ const LOCAL_DIR = path.join(__dirname, '..', 'data', '.articles');
 
 const hasBlob = () => !!process.env.BLOB_READ_WRITE_TOKEN;
 
+// @vercel/blob v2 的 get() 返回流式结果（无 .text()），统一读成字符串
+async function blobText(r) {
+  if (!r || !r.stream) return null;
+  const reader = r.stream.getReader();
+  const chunks = [];
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (value) chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString('utf-8');
+}
+
 function checkAuth(req) {
   return checkAdminAuth(req);
 }
@@ -51,8 +64,8 @@ async function readManifest() {
     try {
       const r = await get(MANIFEST_KEY, { access: 'private', useCache: false });
       if (r) {
-        const text = await r.text();
-        return JSON.parse(text);
+        const text = await blobText(r);
+        if (text != null) return JSON.parse(text);
       }
     } catch (e) { /* 不存在或读取失败 */ }
     return [];
@@ -80,7 +93,10 @@ async function readBody(slug) {
   if (hasBlob()) {
     try {
       const r = await get(bodyKey(slug), { access: 'private', useCache: false });
-      if (r) return JSON.parse(await r.text());
+      if (r) {
+        const text = await blobText(r);
+        if (text != null) return JSON.parse(text);
+      }
     } catch (e) {}
     return null;
   }
@@ -170,7 +186,10 @@ async function readReservations() {
   if (hasBlob()) {
     try {
       const r = await get(RESERVE_KEY, { access: 'private', useCache: false });
-      if (r) return JSON.parse(await r.text());
+      if (r) {
+        const text = await blobText(r);
+        if (text != null) return JSON.parse(text);
+      }
     } catch (e) {}
     return [];
   }

@@ -16,13 +16,29 @@ const LOCAL_DIR = path.join(__dirname, '..', 'data', '.articles');
 const hasBlob = () => !!process.env.BLOB_READ_WRITE_TOKEN;
 const bodyKey = (slug) => `article:${slug}.json`;
 
+// @vercel/blob v2 的 get() 返回流式结果（无 .text()），统一读成字符串
+async function blobText(r) {
+  if (!r || !r.stream) return null;
+  const reader = r.stream.getReader();
+  const chunks = [];
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (value) chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString('utf-8');
+}
+
 const SLUG_RE = /^[一-龥A-Za-z0-9_\-]{1,120}$/;
 
 async function readBody(slug) {
   if (hasBlob()) {
     try {
       const r = await get(bodyKey(slug), { access: 'private', useCache: false });
-      if (r) return JSON.parse(await r.text());
+      if (r) {
+        const text = await blobText(r);
+        if (text != null) return JSON.parse(text);
+      }
     } catch (e) {}
     return null;
   }
@@ -33,7 +49,7 @@ async function readBody(slug) {
   return null;
 }
 
-// 极简 Markdown -> HTML（仅覆盖常见语法，足够文章排版）
+// 极简 Markdown -> HTML（标题/列表/引用/表格/图片/链接/加粗斜体）
 function md2html(md) {
   if (!md) return '';
   const lines = md.replace(/\r\n/g, '\n').split('\n');
@@ -41,13 +57,28 @@ function md2html(md) {
   const flush = () => {
     if (para.length) { html += '<p>' + inline(para.join(' ')) + '</p>\n'; para = []; }
   };
-  for (let raw of lines) {
-    const line = raw.trimEnd();
+  const isRow = (l) => /^\s*\|.*\|\s*$/.test(l);
+  const isSep = (l) => /^\s*\|[\s:|-]+\|\s*$/.test(l);
+  const cells = (l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trimEnd();
     if (/^```/.test(line)) { flush(); inCode = !inCode; if (inCode) html += '<pre><code>'; else html += '</code></pre>\n'; continue; }
     if (inCode) { html += escapeHtml(line) + '\n'; continue; }
     if (!line.trim()) { flush(); continue; }
     const h = line.match(/^(#{1,4})\s+(.*)$/);
     if (h) { flush(); const lv = h[1].length; html += `<h${lv}>${inline(h[2])}</h${lv}>\n`; continue; }
+    if (isRow(line) && i + 1 < lines.length && isSep(lines[i + 1])) {
+      flush();
+      const head = cells(line);
+      const rows = [];
+      let j = i + 2;
+      while (j < lines.length && isRow(lines[j])) { rows.push(cells(lines[j])); j++; }
+      html += '<table><thead><tr>' + head.map(c => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>';
+      for (const r of rows) html += '<tr>' + r.map(c => `<td>${inline(c)}</td>`).join('') + '</tr>';
+      html += '</tbody></table>\n';
+      i = j - 1;
+      continue;
+    }
     const li = line.match(/^[-*]\s+(.*)$/);
     if (li) { flush(); html += '<ul><li>' + inline(li[1]) + '</li></ul>\n'; continue; }
     const bq = line.match(/^>\s?(.*)$/);
@@ -60,10 +91,17 @@ function md2html(md) {
   return html;
 }
 function inline(s) {
-  return escapeHtml(s)
+  // 先摘出图片（避免 URL 被转义），用占位符替换后再还原
+  const imgs = [];
+  let t = String(s).replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g, (m, alt, url) => {
+    imgs.push(`<img src="${url}" alt="${escapeHtml(alt)}">`);
+    return `\u0000${imgs.length - 1}\u0000`;
+  });
+  let out = escapeHtml(t)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/(?<!\*)\*(?!\*)(.+?)\*/g, '<em>$1</em>')
     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  return out.replace(/\u0000(\d+)\u0000/g, (m, i) => imgs[+i] || '');
 }
 function escapeHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -91,6 +129,7 @@ function renderHtml(article, slug) {
     mainEntityOfPage: { '@type': 'WebPage', '@id': url }
   };
 
+  const ASSET_VER = '50599ed0f3';
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -106,9 +145,10 @@ function renderHtml(article, slug) {
 <meta property="og:url" content="${url}">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(jsonld)}</script>
-<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/style.min.css?v=${ASSET_VER}">
+<script>window.IHZ_PAGE = { title: ${JSON.stringify(String(title).slice(0, 24))}, icon: '📄' };</script>
 <style>
-.wrap{max-width:760px;margin:0 auto;padding:24px 16px 64px;line-height:1.8;color:#1f2937}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 96px;line-height:1.8;color:#1f2937}
 .wrap h1{font-size:28px;line-height:1.3;margin:.4em 0}
 .wrap h2{font-size:22px;margin:1.4em 0 .6em}
 .wrap h3{font-size:18px;margin:1.2em 0 .5em}
@@ -120,6 +160,10 @@ function renderHtml(article, slug) {
 .meta{color:#8a94a6;font-size:13px;margin-bottom:18px}
 .cover{width:100%;border-radius:14px;margin:14px 0 22px}
 .back{display:inline-block;margin-top:30px;color:#e0533d;text-decoration:none}
+.wrap table{border-collapse:collapse;width:100%;margin:1em 0;font-size:14px;display:block;overflow-x:auto}
+.wrap th,.wrap td{border:1px solid #e5e7eb;padding:8px 10px;text-align:left;white-space:nowrap}
+.wrap th{background:#f8fafc;font-weight:600}
+.article-footer{text-align:center;margin-top:36px;padding-top:18px;border-top:1px solid #eee;font-size:12px;color:#8a94a6;line-height:1.9}
 </style>
 </head>
 <body>
@@ -129,8 +173,27 @@ function renderHtml(article, slug) {
 <div class="meta">${escapeHtml(cat)}${published ? ' · ' + published : ''}</div>
 ${cover ? `<img class="cover" src="${escapeHtml(cover)}" alt="${escapeHtml(title)}">` : ''}
 ${body}
+<div class="article-footer">
+  <p>iHangzhou · 杭州生活助手</p>
+  <p>公益导航平台 · 不存储用户数据</p>
+  <p>所有外部链接均指向官方渠道</p>
+</div>
 <a href="/articles.html" class="back">← 返回文章列表</a>
 </main>
+<script src="/js/layout.min.js?v=${ASSET_VER}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () { if (window.IZ && IZ.layout) IZ.layout.init(); });
+window.onIHZLayoutReady = function () {
+  // 文章页属于「故事」频道，高亮底栏对应项（highlightNav 按 pathname 匹配，对 /p/ 路径无效）
+  var it = document.querySelector('.nav-item[data-target="articles"]');
+  if (it) it.classList.add('active');
+  // 顶栏搜索：回车跳转文章列表页搜索
+  var si = document.getElementById('headerSearchInput');
+  if (si) si.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && si.value.trim()) location.href = '/articles.html?q=' + encodeURIComponent(si.value.trim());
+  });
+};
+</script>
 </body>
 </html>`;
 }
