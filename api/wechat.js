@@ -465,6 +465,7 @@ export default async function handler(req, res) {
 
   // POST 请求 - 微信推送用户消息
   if (req.method === 'POST') {
+    const tStart = Date.now();
     try {
       let xml = '';
       if (typeof req.body === 'string') xml = req.body;
@@ -497,8 +498,11 @@ export default async function handler(req, res) {
       if (msg.MsgType === 'text') {
         console.log('WeChat text:', msg.Content, '| keywords count:', keywords.length, '| match:', matchKeyword(msg.Content, keywords) ? 'YES' : 'NO');
       }
+      const t0 = Date.now();
       const reply = await handleMessage(msg, keywords);
-      console.log('Reply type:', reply ? reply.substring(0, 80) : 'null');
+      console.log('Reply type:', reply ? reply.substring(0, 80) : 'null',
+        '| bytes:', reply ? reply.length : 0,
+        '| costMs:', Date.now() - tStart);
       res.setHeader('Content-Type', 'application/xml; charset=utf-8');
       return res.status(200).send(reply);
     } catch (e) {
