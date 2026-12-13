@@ -187,12 +187,103 @@ async function readKeywords() {
   return DEFAULT_CMS.wechatKeywords || [];
 }
 
+// ==================== 图片上传 ====================
+// 对外路径 /api/upload 由 vercel.json 路由到本函数（/api/content?type=image），
+// 避免 api/ 下新增 Serverless Function（Hobby 计划每个 Deployment 最多 12 个）。
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+const UPLOAD_EXT_MAP = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/gif': 'gif',
+  'image/webp': 'webp',
+  'image/avif': 'avif',
+  'image/svg+xml': 'svg'
+};
+
+function uploadExtFromName(name) {
+  var m = /\.([A-Za-z0-9]{1,8})$/.exec(String(name || ''));
+  if (!m) return '';
+  var ext = m[1].toLowerCase();
+  return ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'svg'].indexOf(ext) >= 0 ? ext : '';
+}
+
+async function readRawBody(req) {
+  // Vercel Node 运行时对非 JSON content-type 通常已把 body 解析为 Buffer；
+  // 个别适配器会保留原始流，这里兜底再读一次。
+  var chunks = [];
+  for await (var chunk of req) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  return Buffer.concat(chunks);
+}
+
+async function handleImageUpload(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ success: false, error: '仅支持 POST' });
+  if (!checkAuth(req)) return res.status(401).json({ success: false, error: '需要认证' });
+
+  var ctype = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+  var buf = null;
+  var mime = ctype;
+  var name = '';
+
+  if (ctype === 'application/json') {
+    var body = req.body || {};
+    var data = body.data || '';
+    var dataUrlMatch = /^data:(image\/[a-z+]+);base64,/i.exec(data);
+    var raw = dataUrlMatch ? data.slice(dataUrlMatch[0].length) : data;
+    if (!raw) return res.status(400).json({ success: false, error: '缺少 data（base64 或 dataURL）' });
+    buf = Buffer.from(raw, 'base64');
+    if (!buf.length) return res.status(400).json({ success: false, error: 'data 解码后为空' });
+    if (body.type && UPLOAD_EXT_MAP[String(body.type).toLowerCase()]) {
+      mime = String(body.type).toLowerCase();
+    } else if (dataUrlMatch) {
+      mime = dataUrlMatch[1].toLowerCase();
+    }
+    name = body.name || '';
+  } else if (ctype.indexOf('image/') === 0) {
+    if (!UPLOAD_EXT_MAP[ctype]) return res.status(415).json({ success: false, error: '不支持的图片类型：' + ctype });
+    if (Buffer.isBuffer(req.body)) buf = req.body;
+    else if (typeof req.body === 'string') buf = Buffer.from(req.body, 'binary');
+    else if (!req.body) {
+      try { buf = await readRawBody(req); } catch (e) { buf = null; }
+    }
+    if (!buf || !buf.length) return res.status(400).json({ success: false, error: '请求体为空' });
+  } else {
+    return res.status(415).json({ success: false, error: '仅支持图片二进制或 application/json（base64）' });
+  }
+
+  if (buf.length > MAX_UPLOAD_BYTES) return res.status(413).json({ success: false, error: '图片超过 4MB' });
+
+  var ext = uploadExtFromName(name) || UPLOAD_EXT_MAP[mime] || 'bin';
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    return res.status(500).json({ success: false, error: '未配置 BLOB_READ_WRITE_TOKEN' });
+  }
+  var now = new Date();
+  var ym = now.getUTCFullYear() + '/' + String(now.getUTCMonth() + 1).padStart(2, '0');
+  var key = 'uploads/' + ym + '/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+  try {
+    var result = await put(key, buf, {
+      access: 'public',
+      contentType: mime,
+      addRandomSuffix: false,
+      allowOverwrite: false
+    });
+    return res.status(200).json({ success: true, url: result.url, key: key, size: buf.length, contentType: mime });
+  } catch (e) {
+    console.error('图片上传失败:', e.message);
+    return res.status(500).json({ success: false, error: '上传失败' });
+  }
+}
+
 export default async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
+
+  // /api/upload（经 vercel.json 重写为 /api/content?type=image）
+  if (req.query && req.query.type === 'image') {
+    return await handleImageUpload(req, res);
+  }
 
   if (req.method === 'GET') {
     // 独立关键词端点：/api/content?type=keywords

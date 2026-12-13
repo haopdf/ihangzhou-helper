@@ -4,6 +4,7 @@
   "outputDirectory": ".",
   "installCommand": "npm install",
   "routes": [
+    { "src": "/api/upload", "dest": "/api/content?type=image" },
     { "src": "/api/(.*)", "dest": "/api/$1" },
     { "src": "/healthz", "dest": "/api/health" },
     { "src": "/p/(.*)", "dest": "/api/article?id=$1" },
