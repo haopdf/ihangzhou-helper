@@ -269,7 +269,7 @@ async function handleImageUpload(req, res) {
     return res.status(200).json({ success: true, url: result.url, key: key, size: buf.length, contentType: mime });
   } catch (e) {
     console.error('图片上传失败:', e.message);
-    return res.status(500).json({ success: false, error: '上传失败' });
+    return res.status(500).json({ success: false, error: '上传失败：' + e.message });
   }
 }
 
