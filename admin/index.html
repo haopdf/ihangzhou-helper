@@ -711,6 +711,15 @@ function logout() {
   location.reload();
 }
 
+// 统计接口返回 401（密码失效）时给出明确提示并回到登录页，避免“后台一片空白不知道为什么”
+function handleAuthExpired() {
+  localStorage.removeItem('ihangzhou_admin_pwd');
+  ADMIN_PASSWORD = '';
+  showToast('登录已失效，请重新输入密码', 'error');
+  var lb = document.getElementById('loginBox'); if (lb) lb.style.display = '';
+  var db = document.getElementById('dashboard'); if (db) db.style.display = 'none';
+}
+
 // ===== 移动端侧栏开关 =====
 function initSidebarToggle() {
   var toggle = document.getElementById('sidebarToggle');
@@ -824,7 +833,10 @@ function renderOverview() {
   // 从统计 API 拉取总点击量
   fetch(API_BASE + '/api/tools?action=track&stats=1', {
     headers: { 'Authorization': 'Bearer ' + ADMIN_PASSWORD }
-  }).then(function(r){ return r.json(); }).then(function(resp){
+  }).then(function(r){
+    if (r.status === 401) { handleAuthExpired(); return null; }
+    return r.json();
+  }).then(function(resp){
     if (resp && resp.success && resp.data) {
       var totalClicks = 0;
       var days = resp.data.days || [];
@@ -1333,6 +1345,7 @@ async function loadAnalytics() {
     var res = await fetch(API_BASE + '/api/tools?action=track&stats=1', {
       headers: { 'Authorization': 'Bearer ' + ADMIN_PASSWORD }
     });
+    if (res.status === 401) { handleAuthExpired(); return; }
     if (res.ok) {
       var resp = await res.json();
       if (resp.success) {
