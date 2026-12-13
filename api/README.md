@@ -234,3 +234,20 @@ print(r.json()["data"])
 - 外部调用者不需要部署权限，也不接触代码仓库：只要拿到 Bearer 密码即可通过公网 API 投稿 / 加关键词。
 - 建议为不同调用方分配独立密码（在 Vercel 环境变量 `CMS_ADMIN_PASSWORD` 中配置），不要用默认值长期对外。
 - 文章发布后访问 `https://www.ihangzhou.net/p/<slug>`；sitemap 会在下次构建时收录。
+
+## 六、维护接口
+
+### 转存外链图片（修复微信 CDN「未经允许不可引用」）
+
+微信公众号图片直接外链到本站会显示「未经允许不可引用」。文章在通过 `/api/articles`
+创建时会自动把封面与正文里的微信图转存到本站 Blob；历史文章可用下面的维护接口批量修复
+（幂等，可分批，`maxArticles` 限制单次处理篇数以防函数超时）：
+
+```bash
+curl -X POST https://www.ihangzhou.net/api/content \
+  -H "Authorization: Bearer <CMS_ADMIN_PASSWORD>" \
+  -H "Content-Type: application/json" \
+  -d '{"type":"rehostImages","data":{"maxArticles":20}}'
+```
+
+返回 `{"success":true,"report":{...}}`；重复调用直到 `report.cover.total === 0`。

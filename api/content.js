@@ -9,6 +9,7 @@ const __require = createRequire(import.meta.url);
 function reqJson(rel) { try { return __require(rel); } catch (e) { return null; } }
 import { put, get, list, del, head } from '@vercel/blob';
 import { checkAdminAuth } from '../lib/auth.js';
+import { rehostArticleSet } from '../lib/rehost-articles.js';
 
 const SITE_ORIGIN = process.env.SITE_ORIGIN || 'https://www.ihangzhou.net';
 
@@ -424,6 +425,18 @@ export default async (req, res) => {
           cms.channels = extracted.channels || cms.channels;
           if (extracted.phonebook) cms.phonebook = extracted.phonebook;
           break;
+        case 'rehostImages': {
+          // 维护工具：把存量文章中的微信外链图转存到本站 Blob（幂等，可分批）。
+          // 微信 CDN 图片在站外直接引用会显示「未经允许不可引用」，需要代理读取。
+          var maxArticles = data && Number(data.maxArticles) > 0 ? Number(data.maxArticles) : 0;
+          try {
+            var reReport = await rehostArticleSet({ concurrency: 2, maxArticles: maxArticles });
+            return res.status(200).json({ success: true, report: reReport });
+          } catch (e) {
+            console.error('[content] rehostImages 失败:', e.message);
+            return res.status(500).json({ success: false, error: '迁移失败：' + e.message });
+          }
+        }
         default: return res.status(400).json({ success: false, error: '未知类型' });
       }
       if (await writeCMS(cms)) {

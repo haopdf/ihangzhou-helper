@@ -13,6 +13,7 @@
 
 import { put, get, del } from '@vercel/blob';
 import { checkAdminAuth } from '../lib/auth.js';
+import { isHotlinkImage, rehostImage, rehostHtmlImages, rehostMarkdownImages } from '../lib/rehost-image.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +25,8 @@ const MANIFEST_KEY = 'articles-manifest.json';
 const RESERVE_KEY = 'article-reservations.json';
 const RESERVE_TTL_MS = 30 * 60 * 1000; // 选题锁默认 30 分钟
 const DUP_THRESHOLD = 0.5; // 相似度 >= 0.5 判为「同主题已覆盖」
+// 快速判断正文是否含外链图床域名（避免无谓的正则扫描）
+const HOTLINK_HINT_RE = /(mmbiz|mmsns)\.qpic\.cn|(^|\.)wx\.qq\.com|(^|\.)qlogo\.cn/i;
 const bodyKey = (slug) => `article:${slug}.json`;
 
 // 本地兜底目录（无 Blob token 时，写到仓库 data/.articles/ 便于本地调试）
@@ -158,6 +161,28 @@ async function upsertArticle(input) {
 
   // 至少要有正文
   if (!body.html && !body.markdown) throw new Error('html 或 markdown 至少提供一项');
+
+  // 微信等 CDN 图片防外链：先把封面与正文里的外链图转存到本站 Blob，
+  // 替换为 /u/<key> 代理地址；单张失败则保留原地址，不阻断发布。
+  var rehostCache = new Map();
+  if (isHotlinkImage(meta.cover)) {
+    try {
+      meta.cover = (await rehostImage(meta.cover)).url;
+    } catch (e) {
+      console.error('[articles] 封面转存失败:', e.message);
+    }
+  }
+  body.cover = meta.cover;
+  if (body.html && HOTLINK_HINT_RE.test(body.html)) {
+    try {
+      body.html = (await rehostHtmlImages(body.html, rehostCache)).html;
+    } catch (e) { console.error('[articles] 正文图片转存失败:', e.message); }
+  }
+  if (body.markdown && HOTLINK_HINT_RE.test(body.markdown)) {
+    try {
+      body.markdown = (await rehostMarkdownImages(body.markdown, rehostCache)).markdown;
+    } catch (e) { console.error('[articles] Markdown 图片转存失败:', e.message); }
+  }
 
   await writeBody(slug, body);
 
