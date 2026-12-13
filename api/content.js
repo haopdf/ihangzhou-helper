@@ -245,25 +245,35 @@ export default async (req, res) => {
           chForAddSub.subs.push({ id: data.sub.id, name: data.sub.name, icon: data.sub.icon || '📂', catId: data.sub.catId || '' });
           break;
         case 'wechatKeywordsBatch':
+        case 'wechatKeywordsReplace': {
           // 批量添加微信关键词自动回复（跳过已存在的主关键词）
+          // replace：以传入列表整体替换（用于修复/回滚），会过滤掉没有 keyword 的项
+          var isReplace = type === 'wechatKeywordsReplace';
           if (!data || !Array.isArray(data.keywords)) return res.status(400).json({ success: false, error: '需要 keywords 数组' });
-          if (!cms.wechatKeywords) cms.wechatKeywords = [];
-          var existingKeys = cms.wechatKeywords.map(function(k) { return k.keyword; });
+          // 以「线上生效库」为基准合并，而不是 CMS 主库：
+          // 两个库历史上可能不一致（例如主库曾只有 26 条、独立库 70 条），
+          // 若拿主库当基准会把线上大列表覆盖缩水。统一先读活库再回写两处。
+          var live = await readKeywords();
+          var base = isReplace ? [] : (Array.isArray(live) ? live.slice() : []);
+          var existingKeys = base.map(function(k) { return k && k.keyword; });
           var added = 0, skipped = 0;
           data.keywords.forEach(function(kw) {
-            if (!kw.keyword) { skipped++; return; }
+            if (!kw || !kw.keyword) { skipped++; return; }
             if (existingKeys.indexOf(kw.keyword) >= 0) { skipped++; return; }
-            cms.wechatKeywords.push(kw);
+            base.push(kw);
             existingKeys.push(kw.keyword);
             added++;
           });
-          var batchResult = { added: added, skipped: skipped, total: cms.wechatKeywords.length };
+          var merged = base;
+          cms.wechatKeywords = merged;
+          var batchResult = { added: added, skipped: skipped, total: merged.length, mode: isReplace ? 'replace' : 'append' };
           var saved = await writeCMS(cms);
           if (saved) {
-            await syncKeywords(cms.wechatKeywords); // 同步到独立 Blob
+            await syncKeywords(merged); // 同步到独立 Blob（微信回复实时读取这里）
             return res.status(200).json({ success: true, data: cms, batchResult: batchResult });
           }
           return res.status(500).json({ success: false, error: '保存失败' });
+        }
         case 'importFromApp':
           // 从部署的 js/app.js 远程拉取并提取 DATA，整体替换 cms 数据（保留 version 自增、备份旧数据）
           var appRes = await fetch(SITE_ORIGIN + '/js/app.js');

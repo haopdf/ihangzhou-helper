@@ -117,8 +117,11 @@ Content-Type: application/json
   }
 }
 ```
-已存在的主关键词会自动跳过；响应 `batchResult: { added, skipped, total }`。
+已存在的主关键词会自动跳过；响应 `batchResult: { added, skipped, total, mode }`。
 保存后自动同步到独立 Blob（`wechat-keywords.json`），微信自动回复即时生效。
+
+> 批量添加以「线上生效库」为基准合并，不会把现有关键词覆盖缩水。
+> 需要整体回滚/修复时用 `type: "wechatKeywordsReplace"`，传入完整列表即可精确替换（同样会同步到独立库）。
 
 ---
 
