@@ -1,10 +1,10 @@
 // Vercel Serverless Function - 微信公众号回调接口（增强版）
 // 功能：URL 验证 / 消息回调 / 智能关键词匹配 / 图文回复 / 菜单同步
 // 依赖：@vercel/blob（读取关键词数据，独立存储，快 100 倍）
-import { createRequire } from 'node:module';
-const __require = createRequire(import.meta.url);
-function reqJson(rel) { try { return __require(rel); } catch (e) { return null; } }
 import { get, put } from '@vercel/blob';
+// 基础层数据：构建脚本由 data/cms.json 生成（api/cms-base.js，仅含 wechatKeywords/wechatWelcome/wechatMenu），
+// 随函数静态打包，保证 Blob 覆盖层缺失或读取失败时关键词仍可生效。
+import baseCms from './cms-base.js';
 import { checkAdminAuth, getWechatToken } from '../lib/auth.js';
 // 配置：环境变量 WECHAT_TOKEN（签名验证）、WX_APPID/WX_SECRET（菜单同步可选）
 
@@ -19,7 +19,7 @@ const DEFAULT_WELCOME = {
   url: 'https://www.ihangzhou.net/'
 };
 const HELP_COMMANDS = ['帮助', '?', '？', 'help', 'h', 'H', '指令', '菜单'];
-const DEFAULT_KEYWORDS = (reqJson('../data/cms.json') || {}).wechatKeywords || [];
+const DEFAULT_KEYWORDS = (baseCms && Array.isArray(baseCms.wechatKeywords)) ? baseCms.wechatKeywords : [];
 
 // ========== 关键词数据缓存（10 秒内复用，减少 Blob 调用） ==========
 let KW_CACHE = { data: null, expires: 0 };
@@ -183,7 +183,7 @@ async function loadCMS() {
       }
     }
   } catch (e) { console.error('loadCMS error:', e.message); }
-  const fallback = reqJson('../data/cms.json');
+  const fallback = baseCms;
   CMS_CACHE = { data: fallback, expires: now + 1000 };
   return fallback;
 }
