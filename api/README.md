@@ -1,10 +1,12 @@
-# iHangzhou API 文档
+# iHangzhou 对外 API 文档
 
-> 域名: `https://www.ihangzhou.net`
-> 认证: `Authorization: Bearer <api_key>`
+> 域名：`https://www.ihangzhou.net`
+> 认证：写操作需请求头 `Authorization: Bearer <CMS_ADMIN_PASSWORD>`
+> （该密码即后台管理密码，由站长持有，不公开；只读接口无需认证）
 
 ---
-## 公共接口（无需认证）
+
+## 一、公共接口（无需认证）
 
 ### 健康检查
 ```
@@ -13,153 +15,178 @@ GET /api/health
 
 ### 文章列表
 ```
-GET /api/articles?q=西湖&cat=旅游攻略&page=1&limit=20
+GET /api/articles?status=published&q=西湖&page=1&limit=20
 ```
-
 | 参数 | 类型 | 说明 |
 |------|------|------|
+| `status` | string | 按状态过滤，如 `published` |
 | `q` | string | 标题/摘要搜索词 |
-| `cat` | string | 分类筛选 |
-| `page` | number | 页码（默认 1） |
-| `limit` | number | 每页条数（默认 20, max 50） |
+| `page` / `limit` | number | 分页（limit 最大 50） |
 
-响应：
-```json
-{
-  "ok": true,
-  "data": [{ "slug": "...", "title": "...", "summary": "...", "cat": "...", "created_at": "..." }],
-  "page": 1, "limit": 20, "total": 150,
-  "mode": "supabase"
-}
-```
+响应：`{ success: true, count, data: [{ slug, title, cat, summary, cover, status, publishedAt }] }`
 
-### 文章详情
+### 文章详情（全文）
 ```
-GET /api/articles/:slug
+GET /api/articles?slug=jicai-sangao-yigan
 ```
+响应 `data` 含 `markdown` / `html` 正文。
 
 ### 关键词列表
 ```
-GET /api/keywords?cat=美食&q=西湖
+GET /api/content?type=keywords
 ```
+返回微信关键词自动回复词条数组（约 70 条），每条含 `keyword / aliases / type / title / reply`。
+
+### 选题查重（投稿前探测，免认证）
+```
+POST /api/articles
+Content-Type: application/json
+
+{ "action": "check", "title": "苏堤春晓 全攻略", "cat": "11-旅游攻略系列" }
+```
+响应 `{ success:true, duplicate:false, matches:[...] }`。命中相似已发布文章时 `duplicate=true`。
 
 ---
-## 需要认证的接口
 
-> Header: `Authorization: Bearer <api_key>`
+## 二、认证接口（需 Bearer 密码）
 
-### 新增文章
+### 新增 / 更新文章
 ```
-POST /api/articles/create
+POST /api/articles
+Authorization: Bearer <CMS_ADMIN_PASSWORD>
 Content-Type: application/json
 ```
-
-```json
-{
-  "title": "苏堤春晓 全攻略",
-  "summary": "春季游苏堤的最佳路线...",
-  "content": "# 苏堤春晓\n\n正文内容...",
-  "cat": "11-旅游攻略系列",
-  "source": "your-app-name",
-  "slug": "su-di-chun-xiao"   // 可选，自动生成
-}
-```
-
-响应 `201`:
-```json
-{ "ok": true, "data": { "slug": "su-di-chun-xiao", "title": "...", "status": "pending" } }
-```
-
-> 状态为 `pending`，管理员审核后改为 `published`。
-
-### 新增关键词
-```
-POST /api/keywords/add
-Content-Type: application/json
-```
-
-```json
-{
-  "word": "西湖醋鱼",
-  "cat": "01-美食系列",
-  "source": "your-app-name"
-}
-```
-
-### 审核/发布文章
-```
-POST /api/articles/update-status
-```
-
 ```json
 {
   "slug": "su-di-chun-xiao",
+  "title": "苏堤春晓 全攻略",
+  "summary": "春季游苏堤的最佳路线…",
+  "markdown": "# 苏堤春晓\n\n正文（Markdown）…",
+  "cat": "11-旅游攻略系列",
+  "cover": "/images/xxx.png",
+  "tags": ["西湖", "春季"],
+  "topics": ["苏堤春晓"],
   "status": "published"
-  // 或 "archived"
 }
 ```
+| 字段 | 必填 | 说明 |
+|------|------|------|
+| `slug` | 是 | 唯一标识，仅中文/字母/数字/`_`/`-`，1–120 字符；同 slug 再次提交即为**更新** |
+| `title` | 是 | 标题 |
+| `markdown` 或 `html` | 二选一 | 正文，至少一项；页面 `/p/<slug>` 服务端渲染 |
+| `cat` | 否 | 分类，缺省「未分类」 |
+| `summary` / `cover` / `tags` / `topics` | 否 | 列表页摘要、封面、标签、主题词 |
+| `status` | 否 | `published`（默认）或 `draft` |
+
+成功响应：
+```json
+{ "success": true, "data": { "slug": "...", "status": "published", ... },
+  "url": "https://www.ihangzhou.net/p/su-di-chun-xiao" }
+```
+
+**防重复流程（推荐给外部 AI/脚本使用）：**
+1. `POST /api/articles` + `action:"check"` —— 查同主题是否已覆盖（免认证）；
+2. `POST /api/articles` + `action:"reserve"` —— 占坑锁，30 分钟内独占该主题（需认证）；
+3. 正式 `POST /api/articles` 发布，带上一步返回的 `reservationId`（需认证）。
+   不reserve 也可直接发布，但若撞已发布文章会被 `409 DUP_PUBLISHED` 拒绝。
+
+### 删除文章
+```
+DELETE /api/articles?slug=su-di-chun-xiao
+```
+
+### 批量新增微信关键词自动回复
+```
+POST /api/content
+Authorization: Bearer <CMS_ADMIN_PASSWORD>
+Content-Type: application/json
+```
+```json
+{
+  "type": "wechatKeywordsBatch",
+  "data": {
+    "keywords": [
+      {
+        "keyword": "集采",
+        "aliases": ["集中采购", "集采药"],
+        "type": "text",
+        "title": "集采药价对照与杭州开药攻略",
+        "reply": "💊 回复内容（支持换行）…"
+      }
+    ]
+  }
+}
+```
+已存在的主关键词会自动跳过；响应 `batchResult: { added, skipped, total }`。
+保存后自动同步到独立 Blob（`wechat-keywords.json`），微信自动回复即时生效。
 
 ---
-## 错误码
+
+## 三、错误码
 
 | HTTP | 含义 |
 |------|------|
-| 200 | 成功 |
-| 201 | 创建成功 |
-| 400 | 参数缺失或 JSON 解析失败 |
-| 401 | 认证失败 |
+| 200 / 201 | 成功 |
+| 400 | 参数缺失、slug 非法或 JSON 解析失败 |
+| 401 | 缺少或错误的 Bearer 密码 |
+| 404 | 文章/分类不存在 |
 | 405 | 不允许的 HTTP 方法 |
-| 409 | 资源冲突（slug / keyword 已存在） |
+| 409 | 选题冲突（已发布同主题 / 选题锁被占 / 锁过期） |
 | 500 | 服务端错误 |
 
-错误响应格式：
-```json
-{ "ok": false, "error": "reason" }
-```
+错误响应统一为 `{ "success": false, "error": "原因" }`。
 
 ---
-## 调用示例
+
+## 四、调用示例
 
 ### cURL
 ```bash
-# 投稿
-curl -X POST https://www.ihangzhou.net/api/articles/create \
-  -H "Authorization: Bearer ihz_your_key_here" \
+# 1) 投稿前查重（免认证）
+curl -X POST https://www.ihangzhou.net/api/articles \
   -H "Content-Type: application/json" \
-  -d '{"title":"测试文章","content":"正文","cat":"测试"}'
+  -d '{"action":"check","title":"苏堤春晓 全攻略"}'
 
-# 搜索
+# 2) 发布文章
+curl -X POST https://www.ihangzhou.net/api/articles \
+  -H "Authorization: Bearer <CMS_ADMIN_PASSWORD>" \
+  -H "Content-Type: application/json" \
+  -d '{"slug":"su-di-chun-xiao","title":"苏堤春晓 全攻略","markdown":"# 苏堤春晓\n\n正文…","cat":"11-旅游攻略系列"}'
+
+# 3) 加关键词
+curl -X POST https://www.ihangzhou.net/api/content \
+  -H "Authorization: Bearer <CMS_ADMIN_PASSWORD>" \
+  -H "Content-Type: application/json" \
+  -d '{"type":"wechatKeywordsBatch","data":{"keywords":[{"keyword":"龙井茶","reply":"🍵 龙井茶文化…"}]}}'
+
+# 4) 只读查询
 curl "https://www.ihangzhou.net/api/articles?q=西湖&limit=5"
-
-# 加关键词
-curl -X POST https://www.ihangzhou.net/api/keywords/add \
-  -H "Authorization: Bearer ihz_your_key_here" \
-  -H "Content-Type: application/json" \
-  -d '{"word":"龙井茶","cat":"美食"}'
+curl "https://www.ihangzhou.net/api/content?type=keywords"
 ```
 
 ### JavaScript
 ```js
 const BASE = 'https://www.ihangzhou.net/api';
+const HEADERS = {
+  'Content-Type': 'application/json',
+  'Authorization': 'Bearer <CMS_ADMIN_PASSWORD>',
+};
 
-// 投稿
-await fetch(`${BASE}/articles/create`, {
-  method: 'POST',
-  headers: {
-    'Authorization': 'Bearer ihz_your_key_here',
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify({
-    title: '文章标题',
-    content: 'Markdown 或纯文本',
-    cat: '分类',
-  }),
+// 发布
+await fetch(`${BASE}/articles`, {
+  method: 'POST', headers: HEADERS,
+  body: JSON.stringify({ slug: 'su-di-chun-xiao', title: '苏堤春晓 全攻略', markdown: '# 正文', cat: '11-旅游攻略系列' }),
 });
 
-// 搜索
+// 关键词
+await fetch(`${BASE}/content`, {
+  method: 'POST', headers: HEADERS,
+  body: JSON.stringify({ type: 'wechatKeywordsBatch', data: { keywords: [{ keyword: '龙井茶', reply: '🍵 …' }] } }),
+});
+
+// 只读
 const r = await fetch(`${BASE}/articles?q=西湖&limit=5`);
 const { data } = await r.json();
-console.log(data);
 ```
 
 ### Python
@@ -167,24 +194,21 @@ console.log(data);
 import requests
 
 BASE = "https://www.ihangzhou.net/api"
-HEADERS = {"Authorization": "Bearer ihz_your_key_here"}
+HEADERS = {"Authorization": "Bearer <CMS_ADMIN_PASSWORD>", "Content-Type": "application/json"}
 
-# 投稿
-requests.post(f"{BASE}/articles/create", json={
-    "title": "标题",
-    "content": "正文...",
-    "cat": "分类",
-}, headers=HEADERS)
+requests.post(f"{BASE}/articles", headers=HEADERS, json={
+    "slug": "su-di-chun-xiao", "title": "苏堤春晓 全攻略",
+    "markdown": "# 正文", "cat": "11-旅游攻略系列",
+})
 
-# 搜索
 r = requests.get(f"{BASE}/articles", params={"q": "西湖"})
 print(r.json()["data"])
 ```
 
 ---
-## 申请 API Key
 
-联系管理员获取 `api_key`。每个 key 带以下属性：
-- `name`: 调用方名称
-- `role`: 权限角色（`admin` / `writer` / `readonly`）
-- `rate_limit`: 每分钟请求数上限
+## 五、说明
+
+- 外部调用者不需要部署权限，也不接触代码仓库：只要拿到 Bearer 密码即可通过公网 API 投稿 / 加关键词。
+- 建议为不同调用方分配独立密码（在 Vercel 环境变量 `CMS_ADMIN_PASSWORD` 中配置），不要用默认值长期对外。
+- 文章发布后访问 `https://www.ihangzhou.net/p/<slug>`；sitemap 会在下次构建时收录。

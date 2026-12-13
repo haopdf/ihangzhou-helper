@@ -351,20 +351,18 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true, count: manifest.length, data: manifest });
     }
 
-    // 写操作鉴权
-    if (!checkAuth(req)) return res.status(401).json({ success: false, error: '需要认证' });
+    // 写操作鉴权（action=check 为只读查重，对外公开，便于投稿前探测选题是否已覆盖）
+    const body = req.body || {};
+    const action = body.action;
+    const isPublicCheck = req.method === 'POST' && action === 'check';
+    if (!isPublicCheck && !checkAuth(req)) return res.status(401).json({ success: false, error: '需要认证' });
 
     if (req.method === 'POST') {
-      const body = req.body || {};
-      const action = body.action;
-
       // ① 查重（公开，无需鉴权）：写全文之前先调，撞了就换题
       if (action === 'check') {
         const r = await checkDuplicate(body);
         return res.status(200).json({ success: true, ...r });
       }
-
-      if (!checkAuth(req)) return res.status(401).json({ success: false, error: '需要认证' });
 
       // ② 占坑锁（需鉴权）：定题后调，30 分钟内独占该主题，防并发撞车
       if (action === 'reserve') {

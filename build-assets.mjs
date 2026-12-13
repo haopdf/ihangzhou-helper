@@ -145,6 +145,20 @@ for (const dir of SCAN_DIRS) {
 }
 console.log(`  改写引用：${patched} 个文件`);
 
+// ---------- 3.5) api/article.js 内嵌资源版本号同步 ----------
+// /p/<slug> 文章页由服务端渲染，直接在模板里写死了 ASSET_VER；
+// api/ 不在 SCAN_DIRS 内，需单独把常量替换为本次 hash，避免文章页
+// 一直引用旧版本号（缓存不刷新 + 与全站版本不一致）。
+const apiArticlePath = path.join(ROOT, 'api', 'article.js');
+if (fs.existsSync(apiArticlePath)) {
+  const beforeApi = fs.readFileSync(apiArticlePath, 'utf8');
+  const afterApi = beforeApi.replace(/const ASSET_VER = '[^']*';/, `const ASSET_VER = '${VERSION}';`);
+  if (afterApi !== beforeApi) {
+    fs.writeFileSync(apiArticlePath, afterApi);
+    console.log('  api/article.js：ASSET_VER 同步为 ' + VERSION);
+  }
+}
+
 // ---------- 4) SW 预缓存指向 .min 产物（仅在预缓存变化时升级缓存名）----------
 const swPath = path.join(ROOT, 'sw.js');
 const swBefore = fs.readFileSync(swPath, 'utf8');

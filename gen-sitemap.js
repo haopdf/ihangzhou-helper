@@ -62,22 +62,37 @@ function walkArticles(dir, rel, acc) {
 
 // ---------- 3) API 发布的文章 ----------
 async function apiArticles() {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return [];
-  try {
-    const { get } = await import('@vercel/blob');
-    const r = await get('articles-manifest.json', { access: 'private', useCache: false });
-    if (!r) return [];
-    // @vercel/blob v2 的 get() 返回流式结果（无 .text()），用 reader 读成字符串
-    const reader = r.stream.getReader();
-    const chunks = [];
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (value) chunks.push(value);
+  // 有 Blob token（Vercel 构建环境）：直接读私有 manifest，最快最准
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    try {
+      const { get } = await import('@vercel/blob');
+      const r = await get('articles-manifest.json', { access: 'private', useCache: false });
+      if (!r) return [];
+      // @vercel/blob v2 的 get() 返回流式结果（无 .text()），用 reader 读成字符串
+      const reader = r.stream.getReader();
+      const chunks = [];
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) chunks.push(value);
+      }
+      const text = Buffer.concat(chunks).toString('utf-8');
+      const arr = JSON.parse(text);
+      return (arr || []).filter(m => m.status !== 'draft').map(m => m.slug);
+    } catch (e) {
+      console.warn('  (Blob 读 API 文章清单失败，改用公开接口兜底：', e.message, ')');
     }
-    const text = Buffer.concat(chunks).toString('utf-8');
-    const arr = JSON.parse(text);
-    return (arr || []).filter(m => m.status !== 'draft').map(m => m.slug);
+  }
+  // 兜底：本地构建无 Blob token 时，走公开列表接口 /api/articles 取 slug
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const resp = await fetch(BASE + '/api/articles', { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!resp.ok) return [];
+    const json = await resp.json();
+    const arr = (json && json.data) || [];
+    return arr.filter(m => m && m.slug && m.status !== 'draft').map(m => m.slug);
   } catch (e) {
     console.warn('  (跳过 API 文章清单读取：', e.message, ')');
     return [];
