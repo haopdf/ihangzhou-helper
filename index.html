@@ -262,7 +262,7 @@
       <div class="sec-h">🔥 热点栏目</div>
       <div class="hot-strip">
         <a href="javascript:void(0)" onclick="window.showTide()">观潮季</a>
-        <a href="articles.html?q=%E5%9B%BD%E5%BA%86">国庆活动</a>
+        <a id="seasonTag" href="travel.html">当季热点</a>
         <a href="articles.html?q=%E7%A4%BE%E4%BF%9D">社保新政</a>
         <a href="articles.html?q=%E6%B6%88%E8%B4%B9%E5%88%B8">消费补贴</a>
         <a href="travel.html">桂花地图</a>
@@ -974,6 +974,79 @@
         });
       }
     });
+  </script>
+  <script>
+    /* 首页动态化：
+       1) 热点栏目第一个标签按当前月份显示当季话题（不再常年挂着国庆）；
+       2) 「公众号精选」改为拉取最新已发布文章（/api/articles），新文章自动上首页。 */
+    (function initHomeLatest() {
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      // ---- 1) 当季标签 ----
+      var seasonEl = document.getElementById('seasonTag');
+      if (seasonEl) {
+        var m = new Date().getMonth() + 1;
+        var SEASONS = {
+          1:  { t: '跨年元旦', h: 'articles.html?q=%E8%B7%A8%E5%B9%B4' },
+          2:  { t: '春节过年', h: 'articles.html?q=%E6%98%A5%E8%8A%82' },
+          3:  { t: '春季赏花', h: 'travel.html' },
+          4:  { t: '清明踏青', h: 'travel.html' },
+          5:  { t: '五一出游', h: 'travel.html' },
+          6:  { t: '端午暑期', h: 'travel.html' },
+          7:  { t: '暑期玩水', h: 'weekend.html' },
+          8:  { t: '暑期亲子', h: 'travel.html' },
+          9:  { t: '中秋国庆', h: 'articles.html?q=%E5%9B%BD%E5%BA%86' },
+          10: { t: '国庆活动', h: 'articles.html?q=%E5%9B%BD%E5%BA%86' },
+          11: { t: '温泉季',   h: 'articles.html?q=%E6%B8%A9%E6%B3%89' },
+          12: { t: '滑雪温泉', h: 'articles.html?q=%E6%BB%91%E9%9B%AA' }
+        };
+        var s = SEASONS[m] || { t: '当季热点', h: 'travel.html' };
+        seasonEl.textContent = s.t;
+        seasonEl.href = s.h;
+      }
+
+      // ---- 2) 公众号精选 = 最新已发布文章 ----
+      var feed = document.querySelector('.wx-feed');
+      if (!feed) return;
+
+      var CAT_ICON = {
+        '01': '🍜', '02': '📷', '03': '👤', '04': '🛣️', '05': '👨‍👩‍👧',
+        '06': '🏛️', '07': '🎎', '08': '💻', '09': '🏃', '10': '🏠',
+        '11': '🗺️', '12': '📰', '13': '🏋️', '14': '🧭', '15': '🏺', '16': '🛍️'
+      };
+
+      function cleanCat(cat) {
+        return String(cat || '未分类').split(' / ')[0].replace(/^\d+[-_\s]+/, '').replace('系列', '').trim() || '精选';
+      }
+
+      fetch('/api/articles?status=published&limit=6')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !Array.isArray(d.data) || !d.data.length) return;
+          var list = d.data.slice()
+            .sort(function (a, b) { return String(b.publishedAt || '').localeCompare(String(a.publishedAt || '')); })
+            .slice(0, 6);
+          feed.innerHTML = list.map(function (a) {
+            var prefix = String(a.cat || '').split('-')[0];
+            var icon = CAT_ICON[prefix] || '📄';
+            var ph = a.cover
+              ? '<img src="' + esc(a.cover) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">'
+              : esc(icon);
+            var date = String(a.publishedAt || '').slice(0, 10);
+            return '<a class="wx-post" href="/p/' + encodeURIComponent(a.slug) + '">' +
+              '<div class="wx-ph">' + ph + '</div>' +
+              '<div class="wx-bd">' +
+                '<h4>' + esc(a.title) + '</h4>' +
+                '<div class="wx-mt"><span class="wx-tag">' + esc(cleanCat(a.cat)) + '</span>' +
+                (date ? '<span>' + esc(date) + '</span>' : '') + '</div>' +
+              '</div>' +
+            '</a>';
+          }).join('');
+        })
+        .catch(function () { /* 拉取失败保留静态内容 */ });
+    })();
   </script>
 </body>
 

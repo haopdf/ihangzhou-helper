@@ -336,87 +336,6 @@
     // 清理分类名（去掉开头的 "01-" "02-" 等编号）
     function cleanCat(c) { return c.replace(/^\d+[-_\s]+/, '').replace('系列','').trim(); }
 
-    // 排序：API 新文章始终置顶（按发布时间倒序），其余沿用原「字数多的在前」
-    function sortArticles(a, b) {
-      if (a.isNew || b.isNew) {
-        if (a.isNew && !b.isNew) return -1;
-        if (!a.isNew && b.isNew) return 1;
-        return String(b.pub || '').localeCompare(String(a.pub || ''));
-      }
-      return b.words - a.words;
-    }
-
-    // 统计分类并整体刷新（初始渲染与合并 API 新文章后共用）
-    function rebuildStatsAndRender() {
-      // 统计分类
-      CAT_STATS = {};
-      ALL_ARTICLES.forEach(function(a){
-        CAT_STATS[a.catClean] = (CAT_STATS[a.catClean] || 0) + 1;
-      });
-      SORTED_CATS = Object.keys(CAT_STATS).sort(function(a,b){ return CAT_STATS[b] - CAT_STATS[a]; });
-
-      var totalEl = document.getElementById('artTotalCount');
-      if (totalEl) totalEl.textContent = '📖 ' + ALL_ARTICLES.length + ' 篇文章';
-      var catCountEl = document.getElementById('artCatCount');
-      if (catCountEl) catCountEl.textContent = '📂 ' + SORTED_CATS.length + ' 个分类';
-
-      // 初始化分类面板
-      updateCurrentCatLabel();
-      renderCatSheet();
-
-      // URL 参数 ?cat= 自动选中分类
-      var autoCat = PAGE_PARAMS.get('cat');
-      if (autoCat && CAT_STATS[autoCat]) {
-        ACTIVE_CAT = autoCat;
-        updateCurrentCatLabel();
-        renderCatSheet();
-      }
-
-      render();
-    }
-
-    // 拉取 API 发布的最新文章（/api/articles），合并进列表并置顶显示
-    function loadNewArticles() {
-      fetch('/api/articles?status=published')
-        .then(function(r){ return r.ok ? r.json() : null; })
-        .then(function(d){
-          if (!d || !Array.isArray(d.data) || !d.data.length) return;
-          var have = {};
-          ALL_ARTICLES.forEach(function(a){ have[a.slug] = true; });
-          d.data.forEach(function(m){
-            if (have[m.slug]) return;
-            ALL_ARTICLES.push({
-              slug: m.slug,
-              title: m.title || m.slug,
-              cat: m.cat || '未分类',
-              summary: m.summary || '',
-              words: 0,
-              pub: m.publishedAt || m.updatedAt || '',
-              url: '/p/' + encodeURIComponent(m.slug),
-              isNew: true,
-              catClean: cleanCat(String(m.cat || '未分类').split(' / ')[0])
-            });
-          });
-          rebuildStatsAndRender();
-        })
-        .catch(function(){ /* 拉取失败仅显示静态文章 */ });
-    }
-
-    // 文章卡片 HTML（链接、日期、「最新」标识）
-    function articleItemHtml(a) {
-      var href = a.url || ('articles/' + a.slug + '.html');
-      var meta = '<span>📂 ' + esc(a.catClean) + '</span>';
-      if (a.isNew) {
-        if (a.pub) meta += '<span>🕒 ' + esc(String(a.pub).slice(0, 10)) + '</span>';
-        meta += '<span style="color:#e0533d;font-weight:700">最新</span>';
-      } else {
-        meta += '<span>📖 ' + Math.round((a.words || 0) / 100) / 10 + 'k 字</span>';
-      }
-      return '<div class="art-item-title">' + esc(a.title) + '</div>' +
-             '<div class="art-item-meta">' + meta + '</div>' +
-             '<div class="art-item-summary">' + esc(a.summary) + '</div>';
-    }
-
     // ========== 分类面板逻辑 ==========
     var sheetOverlay = document.getElementById('catSheetOverlay');
     var sheet = document.getElementById('catSheet');
@@ -693,9 +612,9 @@
             el.dataset.track = a.title;
             el.dataset.trackCat = '故事';
             el.innerHTML =
-              '<div class="art-item-title">' + a.title + '</div>' +
-              '<div class="art-item-meta"><span>📂 ' + a.catClean + '</span><span>' + (a.cms ? '🕒 ' + (a.date || '') : '📖 ' + Math.round(a.words/100)/10 + 'k 字') + '</span></div>' +
-              '<div class="art-item-summary">' + (a.summary || '') + '</div>';
+              '<div class="art-item-title">' + esc(a.title) + '</div>' +
+              '<div class="art-item-meta"><span>📂 ' + esc(a.catClean) + '</span><span>' + (a.cms ? '🕒 ' + esc(a.date || '') : '📖 ' + Math.round(a.words/100)/10 + 'k 字') + '</span></div>' +
+              '<div class="art-item-summary">' + esc(a.summary || '') + '</div>';
             list.appendChild(el);
           });
         } else {
@@ -711,9 +630,9 @@
         el.dataset.track = a.title;
         el.dataset.trackCat = '故事';
         el.innerHTML =
-          '<div class="art-item-title">' + a.title + '</div>' +
-          '<div class="art-item-meta"><span>📂 ' + a.catClean + '</span><span>' + (a.cms ? '🕒 ' + (a.date || '') : '📖 ' + Math.round(a.words/100)/10 + 'k 字') + '</span></div>' +
-          '<div class="art-item-summary">' + (a.summary || '') + '</div>';
+          '<div class="art-item-title">' + esc(a.title) + '</div>' +
+          '<div class="art-item-meta"><span>📂 ' + esc(a.catClean) + '</span><span>' + (a.cms ? '🕒 ' + esc(a.date || '') : '📖 ' + Math.round(a.words/100)/10 + 'k 字') + '</span></div>' +
+          '<div class="art-item-summary">' + esc(a.summary || '') + '</div>';
         list.appendChild(el);
       });
 

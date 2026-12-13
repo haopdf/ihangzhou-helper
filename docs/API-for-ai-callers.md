@@ -20,6 +20,37 @@
 | 查看关键词 | GET | `/api/content?type=keywords` | 免认证 |
 | 批量加关键词 | POST | `/api/content` + `type:"wechatKeywordsBatch"` | 需要 |
 | 整体替换关键词 | POST | `/api/content` + `type:"wechatKeywordsReplace"` | 需要 |
+| 上传图片（封面/配图） | POST | `/api/upload` | 需要 |
+
+---
+
+## 一·五、上传图片（封面 / 配图）
+
+写文章前先传图，拿到 URL 再填进 `cover` 或正文 `<img>`。
+
+方式 A：直接传二进制（推荐脚本使用）
+```bash
+curl -s -X POST "https://www.ihangzhou.net/api/upload" \
+  -H "Authorization: Bearer <CMS_ADMIN_PASSWORD>" \
+  -H "Content-Type: image/png" \
+  --data-binary @cover.png
+```
+
+方式 B：传 base64（JSON）
+```bash
+curl -s -X POST "https://www.ihangzhou.net/api/upload" \
+  -H "Authorization: Bearer <CMS_ADMIN_PASSWORD>" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"cover.png","type":"image/png","data":"iVBORw0KGgoAAAANSUhEUg..."}'
+```
+
+成功响应：
+```json
+{ "success": true, "url": "https://<blob-host>/uploads/2026/12/lx3abc-1a2b3c4d.png",
+  "key": "uploads/2026/12/lx3abc-1a2b3c4d.png", "size": 12345, "contentType": "image/png" }
+```
+
+限制与错误：单文件 ≤ 4MB；仅支持 png/jpg/gif/webp/avif/svg（其他返回 415）；需 Bearer 密码（401）。
 
 ---
 
@@ -170,6 +201,6 @@ JavaScript / Python 示例见仓库 `api/README.md`。
 ## 六、注意
 
 - 外部调用方不需要部署权限、不接触代码仓库，只要拿 Bearer 密码即可公网投稿/加关键词。
-- 正文配图、封面都可以直接用外部绝对 URL（微信 mmbiz 图可行），API 不提供图片上传，但也不再要求图片先入仓库。
+- 正文配图、封面可以直接用外部绝对 URL（微信 mmbiz 图可行）；本地图片先 `POST /api/upload` 拿 URL 再引用。
 - 分类请沿用站上既有分类（`NN-名字系列`），新分类用空号（27 / 28 / 29）。
 - sitemap 在下次构建时收录新文章；站内搜索走文章列表/全文接口即时生效。

@@ -95,6 +95,16 @@ Content-Type: application/json
 DELETE /api/articles?slug=su-di-chun-xiao
 ```
 
+### 上传图片（封面 / 配图）
+```
+POST /api/upload
+Authorization: Bearer <CMS_ADMIN_PASSWORD>
+Content-Type: image/png        # 或 image/jpeg / gif / webp / avif / svg+xml
+Body: 文件原始字节（也支持 application/json：{"name":"x.png","type":"image/png","data":"<base64>"}）
+```
+单文件 ≤ 4MB。成功返回 `{ success:true, url, key, size, contentType }`，把 `url` 填进文章的 `cover`
+或正文 `<img src>` 即可。
+
 ### 批量新增微信关键词自动回复
 ```
 POST /api/content
@@ -135,6 +145,8 @@ Content-Type: application/json
 | 404 | 文章/分类不存在 |
 | 405 | 不允许的 HTTP 方法 |
 | 409 | 选题冲突（已发布同主题 / 选题锁被占 / 锁过期） |
+| 413 | 图片超过 4MB |
+| 415 | 不支持的图片类型（仅 png/jpg/gif/webp/avif/svg） |
 | 500 | 服务端错误 |
 
 错误响应统一为 `{ "success": false, "error": "原因" }`。
@@ -162,7 +174,13 @@ curl -X POST https://www.ihangzhou.net/api/content \
   -H "Content-Type: application/json" \
   -d '{"type":"wechatKeywordsBatch","data":{"keywords":[{"keyword":"龙井茶","reply":"🍵 龙井茶文化…"}]}}'
 
-# 4) 只读查询
+# 4) 上传图片
+curl -X POST https://www.ihangzhou.net/api/upload \
+  -H "Authorization: Bearer <CMS_ADMIN_PASSWORD>" \
+  -H "Content-Type: image/png" \
+  --data-binary @cover.png
+
+# 5) 只读查询
 curl "https://www.ihangzhou.net/api/articles?q=西湖&limit=5"
 curl "https://www.ihangzhou.net/api/content?type=keywords"
 ```
