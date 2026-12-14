@@ -223,7 +223,7 @@ window.onIHZLayoutReady = function () {
     });
   }
   function cleanCat(c) {
-    return String(c || '').split(' / ')[0].replace(/^\d+[-_\s]+/, '').replace('系列', '').trim() || '精选';
+    return String(c || '').split(' / ')[0].replace(/^\\d+[-_\\s]+/, '').replace('系列', '').trim() || '精选';
   }
   var meta = window.IHZ_P_META || {};
   var cur = meta.cat || '';
@@ -244,7 +244,9 @@ window.onIHZLayoutReady = function () {
     });
     var sorted = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
     var chips = '<a href="/articles.html" class="art-chip' + (!cur ? ' active' : '') + '">全部</a>';
-    sorted.slice(0, 10).forEach(function (c) {
+    var top = sorted.slice(0, 10);
+    if (cur && top.indexOf(cur) === -1 && counts[cur]) top.push(cur);
+    top.forEach(function (c) {
       chips += '<a href="/articles.html?cat=' + encodeURIComponent(c) + '" class="art-chip' + (c === cur ? ' active' : '') + '">' +
         esc(c) + ' (' + counts[c] + ')</a>';
     });
