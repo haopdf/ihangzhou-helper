@@ -108,6 +108,13 @@ function inline(s) {
 function escapeHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
+// 正文图片统一声明 no-referrer：避免外部图床基于 Referer 拦截引用（微信图等）
+function withNoReferrer(html) {
+  return String(html || '').replace(/<img\b[^>]*>/gi, function (tag) {
+    if (/\breferrerpolicy\s*=/i.test(tag)) return tag;
+    return tag.replace(/^<img\b/i, '<img referrerpolicy="no-referrer"');
+  });
+}
 
 function renderHtml(article, slug) {
   const title = article.title || 'iHangzhou 文章';
@@ -178,8 +185,8 @@ function renderHtml(article, slug) {
 <div class="art-cat-chips" id="pCatChips"></div>
 <h1>${escapeHtml(title)}</h1>
 <div class="meta"><a href="/articles.html?cat=${encodeURIComponent(catClean)}">📂 ${escapeHtml(catClean)}</a>${published ? ' · ' + published : ''}</div>
-${cover ? `<img class="cover" src="${escapeHtml(cover)}" alt="${escapeHtml(title)}">` : ''}
-${body}
+${cover ? `<img class="cover" src="${escapeHtml(cover)}" alt="${escapeHtml(title)}" referrerpolicy="no-referrer">` : ''}
+${withNoReferrer(body)}
 <div class="follow-card" id="pFollowCard">
   <div class="follow-inner">
     <img class="follow-qr" alt="爱杭州公众号二维码" src="/images/qrcode-ihangzhou.jpg" width="48" height="48" loading="lazy">
