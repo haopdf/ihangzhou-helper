@@ -162,10 +162,12 @@ async function upsertArticle(input) {
   // 至少要有正文
   if (!body.html && !body.markdown) throw new Error('html 或 markdown 至少提供一项');
 
-  // 微信等 CDN 图片防外链：先把封面与正文里的外链图转存到本站 Blob，
+  // 微信等 CDN 图片防外链：默认把封面与正文里的外链图转存到本站 Blob，
   // 替换为 /u/<key> 代理地址；单张失败则保留原地址，不阻断发布。
+  // input.noRehost === true 时改为直引（前端已统一输出 referrerpolicy="no-referrer"）。
+  var noRehost = input.noRehost === true;
   var rehostCache = new Map();
-  if (isHotlinkImage(meta.cover)) {
+  if (!noRehost && isHotlinkImage(meta.cover)) {
     try {
       meta.cover = (await rehostImage(meta.cover)).url;
     } catch (e) {
@@ -173,12 +175,12 @@ async function upsertArticle(input) {
     }
   }
   body.cover = meta.cover;
-  if (body.html && HOTLINK_HINT_RE.test(body.html)) {
+  if (!noRehost && body.html && HOTLINK_HINT_RE.test(body.html)) {
     try {
       body.html = (await rehostHtmlImages(body.html, rehostCache)).html;
     } catch (e) { console.error('[articles] 正文图片转存失败:', e.message); }
   }
-  if (body.markdown && HOTLINK_HINT_RE.test(body.markdown)) {
+  if (!noRehost && body.markdown && HOTLINK_HINT_RE.test(body.markdown)) {
     try {
       body.markdown = (await rehostMarkdownImages(body.markdown, rehostCache)).markdown;
     } catch (e) { console.error('[articles] Markdown 图片转存失败:', e.message); }
