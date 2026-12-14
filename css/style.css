@@ -4203,14 +4203,24 @@ body { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 12px); }
 .wx-post:active { transform: scale(0.98); }
 .wx-ph {
   width: 104px;
+  height: 92px; /* 固定缩略图高度，保证所有卡片等高 */
   flex-shrink: 0;
   background: linear-gradient(135deg, var(--primary), var(--accent));
   display: grid;
   place-items: center;
   color: #fff;
   font-size: 30px;
+  overflow: hidden;
 }
-.wx-bd { padding: 10px 12px; flex: 1; min-width: 0; }
+.wx-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wx-bd {
+  padding: 10px 12px;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 .wx-bd h4 {
   font-size: 14px;
   line-height: 1.45;
@@ -4220,6 +4230,7 @@ body { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 12px); }
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  min-height: 2.9em; /* 恒占两行：单行标题也不压缩卡片高度 */
 }
 .wx-mt {
   font-size: 11.5px;
@@ -4322,6 +4333,8 @@ body.search-mode .tide-feature {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
+  /* 桌面端缩略图更大，仍保持等高 */
+  .wx-ph { width: 132px; height: 108px; }
   /* 今日杭州保持 4 列（已有规则），卡片更大 */
   .today-hangzhou { padding: 16px; }
   /* 快捷入口桌面 8 列 */
