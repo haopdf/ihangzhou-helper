@@ -164,8 +164,9 @@ async function upsertArticle(input) {
 
   // 微信等 CDN 图片防外链：默认把封面与正文里的外链图转存到本站 Blob，
   // 替换为 /u/<key> 代理地址；单张失败则保留原地址，不阻断发布。
-  // input.noRehost === true 时改为直引（前端已统一输出 referrerpolicy="no-referrer"）。
-  var noRehost = input.noRehost === true;
+  // 默认直引：新内容保留微信等官方图链，前端统一输出 referrerpolicy="no-referrer"。
+  // 仅当 input.rehost === true 时才回退到服务端转存（应急/特殊来源用）。
+  var noRehost = input.rehost !== true;
   var rehostCache = new Map();
   if (!noRehost && isHotlinkImage(meta.cover)) {
     try {
