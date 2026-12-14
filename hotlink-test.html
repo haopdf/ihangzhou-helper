@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>直引测试 - iHangzhou</title>
+<style>
+  body { font-family: -apple-system, "PingFang SC", sans-serif; margin: 0; padding: 24px; background: #f7f5f0; color: #333; }
+  h1 { font-size: 20px; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #e8f5e9; color: #2e7d32; margin-bottom: 8px; }
+  .tag.bad { background: #fdecea; color: #c62828; }
+  img { width: 100%; max-width: 420px; border-radius: 8px; display: block; }
+  code { background: #eee; padding: 1px 5px; border-radius: 4px; font-size: 12px; word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>微信图「直引」对照测试</h1>
+<p>下面两张图都来自 <code>mmbiz.qpic.cn</code>（微信图床）。A 带 <code>referrerpolicy="no-referrer"</code>；B 不带（对照组）。检查元素可看到 img 的 src 仍指向微信域名。</p>
+
+<div class="card">
+  <span class="tag">A · no-referrer（应显示真实照片）</span>
+  <img id="a" referrerpolicy="no-referrer" src="https://mmbiz.qpic.cn/mmbiz_jpg/VpvicYHsPMjPaUWSjSTmFIbbn7YX9Cic7ibiaYfAuTxnw0w2r730PAzQkLpZygjwibkAFibfrfrDf6cZlfW2t2WnKtm1o6LDFNaxia41Sy8Ox42G8w/0?wx_fmt=jpeg" alt="直引测试图 A">
+</div>
+
+<div class="card">
+  <span class="tag bad">B · 普通引用（对照，预期被拦截）</span>
+  <img id="b" src="https://mmbiz.qpic.cn/mmbiz_jpg/VpvicYHsPMjPaUWSjSTmFIbbn7YX9Cic7ibiaYfAuTxnw0w2r730PAzQkLpZygjwibkAFibfrfrDf6cZlfW2t2WnKtm1o6LDFNaxia41Sy8Ox42G8w/640?wx_fmt=jpeg" alt="直引测试图 B">
+</div>
+
+<p style="color:#888;font-size:13px">测试页，验证完会撤下。</p>
+</body>
+</html>
