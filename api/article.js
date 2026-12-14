@@ -172,12 +172,27 @@ function renderHtml(article, slug) {
 </style>
 </head>
 <body>
+<script>window.IHZ_P_META = { slug: ${JSON.stringify(String(slug))}, cat: ${JSON.stringify(String(catClean))} };</script>
 <main class="wrap">
-<a href="/articles.html" class="back">← 返回文章列表</a>
+<nav class="site-breadcrumb"><a href="/index.html">首页</a><span class="sb-sep">›</span><a href="/articles.html">杭州故事</a><span class="sb-sep">›</span><b>${escapeHtml(catClean)}</b></nav>
+<div class="art-cat-chips" id="pCatChips"></div>
 <h1>${escapeHtml(title)}</h1>
 <div class="meta"><a href="/articles.html?cat=${encodeURIComponent(catClean)}">📂 ${escapeHtml(catClean)}</a>${published ? ' · ' + published : ''}</div>
 ${cover ? `<img class="cover" src="${escapeHtml(cover)}" alt="${escapeHtml(title)}">` : ''}
 ${body}
+<div class="follow-card" id="pFollowCard">
+  <div class="follow-inner">
+    <img class="follow-qr" alt="爱杭州公众号二维码" src="/images/qrcode-ihangzhou.jpg" width="48" height="48" loading="lazy">
+    <div class="follow-text">
+      <div class="follow-title">📌 关注「爱杭州」公众号</div>
+      <div class="follow-desc">每天推送：限行 / 油价 / 政策解读 / 生活攻略</div>
+    </div>
+  </div>
+</div>
+<div class="art-related" id="pRelated" style="display:none;">
+  <div class="art-related-title">📌 相关杭州故事</div>
+  <div class="art-related-list" id="pRelatedList"></div>
+</div>
 <div class="article-footer">
   <p>iHangzhou · 杭州生活助手</p>
   <p>公益导航平台 · 不存储用户数据</p>
@@ -198,6 +213,65 @@ window.onIHZLayoutReady = function () {
     if (e.key === 'Enter' && si.value.trim()) location.href = '/articles.html?q=' + encodeURIComponent(si.value.trim());
   });
 };
+</script>
+<script>
+/* /p/ 页面补齐与其它页面一致的模块：顶部全站分类 chips、相关杭州故事。 */
+(function () {
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function cleanCat(c) {
+    return String(c || '').split(' / ')[0].replace(/^\d+[-_\s]+/, '').replace('系列', '').trim() || '精选';
+  }
+  var meta = window.IHZ_P_META || {};
+  var cur = meta.cat || '';
+  Promise.all([
+    fetch('/api/articles?limit=500').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    fetch('/articles/index.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+  ]).then(function (res) {
+    var cms = (res[0] && res[0].data) || [];
+    var stat = Array.isArray(res[1]) ? res[1] : [];
+    var cmsSlug = {};
+    cms.forEach(function (a) { cmsSlug[a.slug] = true; });
+
+    // ---- 分类 chips（与文章页一致：全部 + 数量前 10 分类）----
+    var counts = {};
+    cms.concat(stat).forEach(function (a) {
+      var c = cleanCat(a.cat);
+      counts[c] = (counts[c] || 0) + 1;
+    });
+    var sorted = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+    var chips = '<a href="/articles.html" class="art-chip' + (!cur ? ' active' : '') + '">全部</a>';
+    sorted.slice(0, 10).forEach(function (c) {
+      chips += '<a href="/articles.html?cat=' + encodeURIComponent(c) + '" class="art-chip' + (c === cur ? ' active' : '') + '">' +
+        esc(c) + ' (' + counts[c] + ')</a>';
+    });
+    var chipBox = document.getElementById('pCatChips');
+    if (chipBox) chipBox.innerHTML = chips;
+
+    // ---- 相关杭州故事（同分类最多 3 篇；API 新文优先，其次站内静态文章）----
+    var rel = [];
+    cms.forEach(function (a) {
+      if (rel.length >= 3) return;
+      if (a.slug !== meta.slug && cleanCat(a.cat) === cur) rel.push({ t: a.title, h: '/p/' + encodeURIComponent(a.slug) });
+    });
+    stat.forEach(function (a) {
+      if (rel.length >= 3) return;
+      if (cmsSlug[a.slug] || a.slug === meta.slug) return;
+      if (cleanCat(a.cat) === cur) rel.push({ t: a.title, h: '/articles/' + a.slug + '.html' });
+    });
+    var box = document.getElementById('pRelated');
+    if (box && rel.length) {
+      document.getElementById('pRelatedList').innerHTML = rel.map(function (x) {
+        return '<a href="' + x.h + '" class="art-related-item"><span class="art-related-cat">' + esc(cur) +
+          '</span><span class="art-related-name">' + esc(x.t || '') + '</span></a>';
+      }).join('');
+      box.style.display = '';
+    }
+  });
+})();
 </script>
 </body>
 </html>`;
