@@ -12,7 +12,7 @@
 // 防重复：POST 时 body.action = 'check'（公开查重）| 'reserve'（占坑锁）| 省略即正式发布
 
 import { put, get, del } from '@vercel/blob';
-import { checkAdminAuth } from '../lib/auth.js';
+import { checkAdminAuthStrict as checkAdminAuth } from '../lib/auth.js';
 import { isHotlinkImage, rehostImage, rehostHtmlImages, rehostMarkdownImages } from '../lib/rehost-image.js';
 import fs from 'node:fs';
 import path from 'node:path';

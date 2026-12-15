@@ -5,7 +5,7 @@ import { get, put } from '@vercel/blob';
 // 基础层数据：构建脚本由 data/cms.json 生成（lib/cms-base.js，仅含 wechatKeywords/wechatWelcome/wechatMenu），
 // 随函数静态打包，保证 Blob 覆盖层缺失或读取失败时关键词仍可生效。
 import baseCms from '../lib/cms-base.js';
-import { checkAdminAuth, getWechatToken } from '../lib/auth.js';
+import { checkAdminAuthStrict, getWechatToken } from '../lib/auth.js';
 // 配置：环境变量 WECHAT_TOKEN（签名验证）、WX_APPID/WX_SECRET（菜单同步可选）
 
 import crypto from 'node:crypto';
@@ -95,7 +95,7 @@ async function writeKwOverlay(arr) {
 }
 
 function isAdmin(req) {
-  return checkAdminAuth(req);
+  return checkAdminAuthStrict(req);
 }
 
 // 处理关键字管理动作（Bearer 鉴权）：upsertKeyword / deleteKeyword / setKeywords / listKeywords
@@ -437,7 +437,7 @@ export default async function handler(req, res) {
 
   // 管理后台调用：同步菜单
   if (req.method === 'POST' && req.query && req.query.action === 'syncMenu') {
-    if (!checkAdminAuth(req)) return res.status(401).json({ success: false, error: '需要认证' });
+    if (!checkAdminAuthStrict(req)) return res.status(401).json({ success: false, error: '需要认证（需配置 CMS_ADMIN_PASSWORD）' });
     try {
       const cms = await loadCMS();
       const menuConfig = cms.wechatMenu;

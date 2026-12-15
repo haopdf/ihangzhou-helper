@@ -94,11 +94,11 @@ score >= 0.5  →  409 DUP_PUBLISHED
 ## 九、一段可直接用的最小发布脚本（Python）
 
 ```python
-import json, urllib.request
+import json, os, urllib.request
 
 BASE = 'https://www.ihangzhou.net/api/articles'
 HEAD = {
-  'Authorization': 'Bearer ihz2024',
+  'Authorization': 'Bearer ' + os.environ['CMS_ADMIN_PASSWORD'],  # 只从环境变量读取，勿硬编码
   'Content-Type': 'application/json',
   'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/124.0 Safari/537.36',
 }

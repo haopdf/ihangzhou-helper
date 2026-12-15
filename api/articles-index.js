@@ -1,4 +1,7 @@
 // Vercel Serverless Function - 文章索引按需过滤（频道页 / 栏目页「相关文章」）
+// 数据集 = 构建期静态库（lib/articles-index.data.js / articles/index.json）
+//          + 运行时 CMS 新文（Vercel Blob 的 articles-manifest.json，链接走 /p/<slug>），
+// 让分类页 / 频道页的「相关文章」也能覆盖后台新发布的文章。
 // GET /api/articles-index?q=关键词1,关键词2&cat=分类&limit=5&mode=index|score
 //
 // 背景：内页原本整包 fetch articles/index.json（2731 篇 / 1.3MB）再在客户端匹配关键词；
@@ -13,8 +16,41 @@
 // 返回：{ success, count(匹配总数), mode, limit, data:[{slug,title,cat,summary,words}] }
 //      数据不可用时返回 404（success:false），调用方应回退到静态 articles/index.json 全量匹配。
 
+import { get } from '@vercel/blob';
+
+const CMS_MANIFEST_KEY = 'articles-manifest.json';
 let DATASET = null;
 let loading = null;
+let CMS_ROWS = null;
+
+// 运行时合并 CMS（后台新发）文章：manifest 只含元信息，无正文，链接统一 /p/<slug>
+async function loadCms() {
+  if (CMS_ROWS) return CMS_ROWS;
+  try {
+    const r = await get(CMS_MANIFEST_KEY, { access: 'private', useCache: false });
+    if (!r || !r.stream) return (CMS_ROWS = []);
+    const reader = r.stream.getReader();
+    var chunks = [];
+    var done = false;
+    while (!done) { var rd = await reader.read(); done = rd.done; if (rd.value) chunks.push(rd.value); }
+    var manifest = JSON.parse(Buffer.concat(chunks).toString('utf-8'));
+    CMS_ROWS = (Array.isArray(manifest) ? manifest : [])
+      .filter(function (m) { return m && m.slug && m.title && m.status !== 'draft'; })
+      .map(function (m) {
+        return {
+          slug: m.slug,
+          title: String(m.title),
+          cat: m.cat || '未分类',
+          summary: m.summary || '',
+          words: 0,
+          cms: true,
+          publishedAt: m.publishedAt || ''
+        };
+      });
+  } catch (e) { CMS_ROWS = []; }
+  return CMS_ROWS;
+}
+
 
 async function getData() {
   if (DATASET) return DATASET;
@@ -87,8 +123,22 @@ export default async function handler(req, res) {
   const limit = Math.max(1, Math.min(50, isNaN(rawLimit) ? 5 : rawLimit));
   const mode = (req.query && req.query.mode) === 'score' ? 'score' : 'index';
 
-  const list = await getData();
-  if (!list) return res.status(404).json({ success: false, error: '文章索引不可用' });
+  const staticList = await getData();
+  if (!staticList) return res.status(404).json({ success: false, error: '文章索引不可用' });
+  const cms = (await loadCms()).map(function (a) {
+    a.url = '/p/' + encodeURIComponent(a.slug);
+    return a;
+  });
+  // CMS 新文在前（与 articles.html 一致），按 slug 去重
+  const seen = {};
+  const list = cms.concat(staticList).filter(function (a) {
+    if (!a || !a.slug || seen[a.slug]) return false;
+    seen[a.slug] = 1;
+    return true;
+  });
+  list.forEach(function (a) {
+    if (!a.url) a.url = 'articles/' + encodeURIComponent(a.slug) + '.html';
+  });
 
   // 有关键词 → 匹配；无关键词 → 以全量列表承载（供 cat 等条件独立使用）
   let rows = kws.length

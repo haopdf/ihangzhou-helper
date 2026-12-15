@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const __require = createRequire(import.meta.url);
 function reqJson(rel) { try { return __require(rel); } catch (e) { return null; } }
 import { put, get, list, del, head } from '@vercel/blob';
-import { checkAdminAuth } from '../lib/auth.js';
+import { checkAdminAuthStrict as checkAdminAuth } from '../lib/auth.js';
 import { rehostArticleSet } from '../lib/rehost-articles.js';
 
 const SITE_ORIGIN = process.env.SITE_ORIGIN || 'https://www.ihangzhou.net';

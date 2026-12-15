@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>杭州今日 · 限行/天气/潮汐/金价一页看全 · iHangzhou</title>
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="杭州今日：今日限行尾号、杭州天气、钱塘江潮汐、油价金价、办事快查与最新本地资讯，一站聚合。">
+  <link rel="stylesheet" href="css/style.min.css?v=c8a4073b1c">
+  <script src="js/layout.min.js?v=c8a4073b1c"></script>
+  <script src="js/breadcrumb.min.js?v=c8a4073b1c"></script>
+  <style>
+    .td-hero{position:relative;width:100%;background:linear-gradient(135deg,#0f766e,#134e4a);color:#fff;padding:22px 16px 18px}
+    .td-hero h1{margin:0;font-size:22px;font-weight:800;letter-spacing:.5px}
+    .td-hero .td-date{font-size:13px;opacity:.92;margin-top:6px}
+    .td-hero .td-sub{font-size:12.5px;opacity:.8;margin-top:4px}
+    .td-body{padding:14px 14px 28px}
+    .td-sec{margin:18px 0 8px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
+    .td-sec .more{margin-left:auto;font-size:12px;font-weight:500;color:var(--primary);text-decoration:none}
+    .td-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .td-card{background:var(--bg-card);border:1px solid var(--border-light);border-radius:12px;padding:12px;text-decoration:none;color:inherit;display:block}
+    .td-card:active{opacity:.75}
+    .td-card .k{font-size:12px;color:var(--text-secondary)}
+    .td-card .v{font-size:20px;font-weight:800;margin-top:4px;color:var(--text)}
+    .td-card .s{font-size:11px;color:var(--text-muted);margin-top:3px}
+    .td-tide{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#ecfeff,#f0fdfa);border:1px solid #a5f3fc;border-radius:12px;padding:14px;text-decoration:none;color:inherit}
+    .td-tide .ti{font-size:28px}
+    .td-tide .tt{font-size:14px;font-weight:700}
+    .td-tide .ts{font-size:12px;color:var(--text-secondary);margin-top:3px;line-height:1.6}
+    .td-tide .ta{margin-left:auto;color:#0e7490;font-size:18px}
+    .td-news{display:flex;flex-direction:column;gap:8px}
+    .td-ni{display:block;padding:11px 12px;background:var(--bg-card);border:1px solid var(--border-light);border-radius:10px;text-decoration:none;color:inherit}
+    .td-ni:active{opacity:.75}
+    .td-ni .t{font-size:13.5px;font-weight:600;line-height:1.5}
+    .td-ni .m{font-size:11px;color:var(--text-muted);margin-top:4px}
+    .td-empty{padding:40px 20px;text-align:center;color:var(--text-muted);font-size:13px}
+    @media(min-width:768px){.td-body{max-width:1180px;margin:0 auto}.td-grid{grid-template-columns:repeat(4,1fr)}}
+  </style>
+</head>
+<body>
+  <script>window.IHZ_PAGE={title:'杭州今日',icon:'📅'};window.IZ_SKIP_APP_INIT=true;window.IZ_SKIP_APP_THEME=true;</script>
+  <div class="td-hero">
+    <h1 id="todayTitle">📅 杭州今日</h1>
+    <div class="td-date" id="todayDate">加载中…</div>
+    <div class="td-sub">限行 · 天气 · 潮汐 · 油价金价 · 办事快查，一页看全</div>
+  </div>
+  <div class="td-body">
+
+    <div class="td-sec">⏱️ 今日速览</div>
+    <div class="td-grid">
+      <a class="td-card" href="traffic.html#xianxing" id="cardXianxing">
+        <div class="k">🚗 今日限行</div><div class="v" id="thXianxing">—</div><div class="s" id="thXianxingSub">尾号规则</div>
+      </a>
+      <a class="td-card" href="https://wttr.in/Hangzhou?lang=zh" target="_blank" rel="noopener noreferrer">
+        <div class="k">⛅ 杭州天气</div><div class="v" id="thWeather">—</div><div class="s" id="thWeatherSub">实时气温</div>
+      </a>
+      <a class="td-card" href="life.html" >
+        <div class="k">⛽ 今日油价</div><div class="v" id="thYoujia">—</div><div class="s">92 / 95 / 98 号</div>
+      </a>
+      <a class="td-card" href="life.html">
+        <div class="k">💰 今日金价</div><div class="v" id="thGold">—</div><div class="s">元/克 · 人民币</div>
+      </a>
+    </div>
+
+    <div class="td-sec">🌊 钱塘江潮汐 <a class="more" href="tide.html">观潮攻略 ›</a></div>
+    <a class="td-tide" href="tide.html">
+      <span class="ti">🌊</span>
+      <span>
+        <div class="tt">每日两潮 · 市区可看</div>
+        <div class="ts">城市阳台、六和听涛步行可达；农历初一/十五前后潮最大，观潮前 30 分钟到场。</div>
+      </span>
+      <span class="ta">›</span>
+    </a>
+
+    <div class="td-sec">🧭 办事快查 <a class="more" href="banshi.html">全部政务 ›</a></div>
+    <div class="td-grid" id="quickGrid">
+      <a class="td-card" href="traffic.html"><div class="k">🚦 交通出行</div><div class="v" style="font-size:15px;margin-top:6px">违章 · 限行 · 地铁</div></a>
+      <a class="td-card" href="zhaopin.html"><div class="k">💼 求职招聘</div><div class="v" style="font-size:15px;margin-top:6px">事业单位 · 国企</div></a>
+      <a class="td-card" href="life.html"><div class="k">🏠 社保公积金</div><div class="v" style="font-size:15px;margin-top:6px">查询 · 提取 · 贷款</div></a>
+      <a class="td-card" href="weekend.html"><div class="k">🗓️ 周末去哪</div><div class="v" style="font-size:15px;margin-top:6px">展览 · 演出 · 市集</div></a>
+      <a class="td-card" href="museum.html"><div class="k">🏛️ 文博场馆</div><div class="v" style="font-size:15px;margin-top:6px">博物馆 · 美术馆</div></a>
+      <a class="td-card" href="food.html"><div class="k">🍜 杭州美食</div><div class="v" style="font-size:15px;margin-top:6px">杭帮菜 · 老字号</div></a>
+      <a class="td-card" href="banshi.html"><div class="k">📋 办事大厅</div><div class="v" style="font-size:15px;margin-top:6px">落户 · 证件 · 补贴</div></a>
+      <a class="td-card" href="articles.html"><div class="k">📚 杭州故事</div><div class="v" style="font-size:15px;margin-top:6px">2700+ 篇攻略</div></a>
+    </div>
+
+    <div class="td-sec">📰 最新本地资讯 <a class="more" href="articles.html">全部文章 ›</a></div>
+    <div class="td-news" id="todayNews"><div class="td-empty">加载中…</div></div>
+
+  </div>
+  <script>
+    (function () {
+      var WEEK = ['周日','周一','周二','周三','周四','周五','周六'];
+      var now = new Date();
+      var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+      document.getElementById('todayDate').textContent =
+        now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 · ' +
+        WEEK[now.getDay()] + ' · 第 ' + weekNo(now) + ' 周';
+      if (window.IHZW && IHZW.prependCrumb) IHZW.prependCrumb(document.body, '杭州今日');
+
+      // ===== 今日限行（杭州工作日尾号限行，周末/节假日不限）=====
+      var XX_RULES = { 1: '1和9', 2: '2和8', 3: '3和7', 4: '4和6', 5: '5和0' };
+      var day = now.getDay();
+      var xxEl = document.getElementById('thXianxing');
+      var xxSub = document.getElementById('thXianxingSub');
+      if (day === 0 || day === 6) {
+        xxEl.textContent = '不限行'; xxSub.textContent = '周末 · 非浙A也不限';
+      } else {
+        xxEl.textContent = XX_RULES[day]; xxSub.textContent = '非浙A号牌全限行';
+      }
+
+      // ===== 天气（wttr.in，失败用兜底）=====
+      fetch('https://wttr.in/Hangzhou?format=j1&lang=zh')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var wEl = document.getElementById('thWeather'), sEl = document.getElementById('thWeatherSub');
+          if (d && d.current_condition && d.current_condition[0]) {
+            var c = d.current_condition[0];
+            wEl.textContent = c.temp_C + '°';
+            sEl.textContent = zh(c.weatherDesc[0].value) + ' 体感 ' + c.FeelsLikeC + '°';
+          } else {
+            wEl.textContent = '—'; sEl.textContent = '点击查看实时天气';
+          }
+        })
+        .catch(function () {
+          document.getElementById('thWeather').textContent = '—';
+          document.getElementById('thWeatherSub').textContent = '点击查看实时天气';
+        });
+      function zh(s) {
+        var map = { 'Sunny': '晴', 'Clear': '晴', 'Partly cloudy': '局部多云', 'Cloudy': '多云', 'Overcast': '阴', 'Mist': '薄雾', 'Fog': '雾', 'Light rain': '小雨', 'Moderate rain': '中雨', 'Heavy rain': '大雨', 'Light snow': '小雪', 'Thundery outbreaks possible': '或有雷阵雨' };
+        return map[s] || s;
+      }
+
+      // ===== 油价（浙江省调价后常见价，实际以发改委公告为准）=====
+      document.getElementById('thYoujia').textContent = '¥7.28';
+
+      // ===== 金价（站内接口，含兜底）=====
+      fetch('/api/tools?action=gold')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var el = document.getElementById('thGold');
+          if (j && j.gold && j.gold.cnyPerGram) el.textContent = '¥' + j.gold.cnyPerGram;
+          else el.textContent = '—';
+        })
+        .catch(function () { document.getElementById('thGold').textContent = '—'; });
+
+      // ===== 最新本地资讯（CMS 新文，链接 /p/<slug>）=====
+      fetch('/api/articles?limit=6')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var box = document.getElementById('todayNews');
+          var list = (j && Array.isArray(j.data)) ? j.data.filter(function (a) { return a && a.slug && a.title && a.status !== 'draft'; }) : [];
+          if (!list.length) { box.innerHTML = '<div class="td-empty">暂无最新资讯</div>'; return; }
+          box.innerHTML = list.slice(0, 6).map(function (a) {
+            var d = String(a.publishedAt || '').slice(5, 10);
+            return '<a class="td-ni" href="/p/' + encodeURIComponent(a.slug) + '">' +
+              '<div class="t">' + esc(a.title) + '</div>' +
+              '<div class="m">' + esc(a.cat || '') + (d ? ' · ' + d : '') + '</div></a>';
+          }).join('');
+        })
+        .catch(function () {
+          document.getElementById('todayNews').innerHTML = '<div class="td-empty">资讯加载失败，<a href="articles.html" style="color:var(--primary)">查看文章列表</a></div>';
+        });
+
+      function weekNo(d) {
+        var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        var dayNum = t.getUTCDay() || 7;
+        t.setUTCDate(t.getUTCDate() + 4 - dayNum);
+        var yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+        return Math.ceil((((t - yearStart) / 86400000) + 1) / 7);
+      }
+      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+    })();
+  </script>
+  <script>if(window.IZ&&IZ.layout){document.addEventListener('DOMContentLoaded',IZ.layout.init)}</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # iHangzhou 对外 API（给 AI 调用方 / 外部脚本）
 
 > Base URL：`https://www.ihangzhou.net/api`
-> 认证：写操作需请求头 `Authorization: Bearer <CMS_ADMIN_PASSWORD>`（即后台管理密码，默认 `ihz2024`，建议站长在 Vercel 环境变量中改为强密码）
+> 认证：写操作需请求头 `Authorization: Bearer <CMS_ADMIN_PASSWORD>`。密码只存放在 Vercel 环境变量 `CMS_ADMIN_PASSWORD` 中（站内代码与文档都不再保留内置弱口令）；**未配置该环境变量时，所有写操作一律返回 401**。读取类接口（统计看板等）在本地调试时可回退内置口令。
 > 只读接口无需认证。所有响应均为 JSON：成功 `{ success: true, ... }`，失败 `{ success: false, "error": "原因" }`。
 > ⚠️ 调用前先读 [`docs/API-踩坑记录.md`](./API-踩坑记录.md)：查重会误杀同分类稿、必须带 UA、分类只能用既有编号等实战坑都在那里。
 

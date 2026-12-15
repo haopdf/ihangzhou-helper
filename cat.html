@@ -482,7 +482,7 @@
             }
             box.innerHTML = top.map(function (o) {
               var a = o.a || o; // 服务端返回纯文章对象；本地回退为 {a, sc} 包装
-              return '<a class="cat-art" href="' + artUrl(a.slug) + '">' +
+              return '<a class="cat-art" href="' + (a.url || artUrl(a.slug)) + '">' +
                 '<span class="ca-t">' + esc(a.title) + '</span>' +
                 '<span class="ca-m">' + esc(a.cat) + ' · ' + (a.words || 0) + ' 字</span></a>';
             }).join('');
