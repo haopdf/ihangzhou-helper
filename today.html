@@ -127,7 +127,14 @@
           document.getElementById('thWeatherSub').textContent = '点击查看实时天气';
         });
       function zh(s) {
-        var map = { 'Sunny': '晴', 'Clear': '晴', 'Partly cloudy': '局部多云', 'Cloudy': '多云', 'Overcast': '阴', 'Mist': '薄雾', 'Fog': '雾', 'Light rain': '小雨', 'Moderate rain': '中雨', 'Heavy rain': '大雨', 'Light snow': '小雪', 'Thundery outbreaks possible': '或有雷阵雨' };
+        var map = {
+          'Sunny': '晴', 'Clear': '晴', 'Partly cloudy': '局部多云', 'Cloudy': '多云', 'Overcast': '阴',
+          'Mist': '薄雾', 'Fog': '雾', 'Freezing fog': '冻雾', 'Light drizzle': '毛毛雨', 'Patchy rain nearby': '局部有雨',
+          'Patchy light rain': '局部小雨', 'Light rain': '小雨', 'Moderate rain': '中雨', 'Heavy rain': '大雨',
+          'Light snow': '小雪', 'Moderate snow': '中雪', 'Heavy snow': '大雪', 'Light sleet': '雨夹雪',
+          'Thundery outbreaks possible': '或有雷阵雨', 'Patchy light snow': '局部小雪', 'Light freezing rain': '冻雨',
+          'Blowing snow': '风雪', 'Blizzard': '暴雪', 'Rain shower': '阵雨', 'Moderate or heavy rain shower': '中到大阵雨'
+        };
         return map[s] || s;
       }
 
@@ -139,7 +146,8 @@
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) {
           var el = document.getElementById('thGold');
-          if (j && j.gold && j.gold.cnyPerGram) el.textContent = '¥' + j.gold.cnyPerGram;
+          var g = j && j.data && j.data.gold ? j.data.gold : (j && j.gold ? j.gold : null);
+          if (g && g.cnyPerGram) el.textContent = '¥' + g.cnyPerGram;
           else el.textContent = '—';
         })
         .catch(function () { document.getElementById('thGold').textContent = '—'; });
