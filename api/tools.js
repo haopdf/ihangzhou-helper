@@ -462,6 +462,26 @@ async function handleKeywords(req, res) {
   res.status(400).json({ error: 'Invalid request' });
 }
 
+// ===== 文章页阅读计数（公开，只读聚合）=====
+// 数据来源：analytics.js 的 pv 事件按天累计在 stats.daily[day].pages[path]
+// 仅返回总数，不暴露明细；无缓存头由平台默认处理，这里显式禁用。
+async function handleViews(req, res) {
+  const page = String(req.query.page || '').slice(0, 300);
+  if (!page) return res.status(400).json({ success: false, error: '缺少 page' });
+  try {
+    const stats = await readStats();
+    const daily = stats.daily || {};
+    let views = 0;
+    Object.keys(daily).forEach(function (d) {
+      var pages = daily[d].pages || {};
+      if (pages[page]) views += pages[page];
+    });
+    return res.status(200).json({ success: true, page: page, views: views });
+  } catch (e) {
+    return res.status(500).json({ success: false, error: e.message });
+  }
+}
+
 // ===== 主入口 =====
 export default async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -494,6 +514,8 @@ export default async (req, res) => {
         return await handleFeedback(req, res);
       case 'heatmap':
         return await handleHeatmap(req, res);
+      case 'views':
+        return await handleViews(req, res);
       case 'keywords':
       case 'keywords_batch':
         return await handleKeywords(req, res);

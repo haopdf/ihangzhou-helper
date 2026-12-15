@@ -184,7 +184,7 @@ function renderHtml(article, slug) {
 <nav class="site-breadcrumb"><a href="/index.html">首页</a><span class="sb-sep">›</span><a href="/articles.html">杭州故事</a><span class="sb-sep">›</span><b>${escapeHtml(catClean)}</b></nav>
 <div class="art-cat-chips" id="pCatChips"></div>
 <h1>${escapeHtml(title)}</h1>
-<div class="meta"><a href="/articles.html?cat=${encodeURIComponent(catClean)}">📂 ${escapeHtml(catClean)}</a>${published ? ' · ' + published : ''}</div>
+<div class="meta"><a href="/articles.html?cat=${encodeURIComponent(catClean)}">📂 ${escapeHtml(catClean)}</a>${published ? ' · ' + published : ''}<span id="pViews"></span></div>
 ${cover ? `<img class="cover" src="${escapeHtml(cover)}" alt="${escapeHtml(title)}" referrerpolicy="no-referrer">` : ''}
 ${withNoReferrer(body)}
 <div class="follow-card" id="pFollowCard">
@@ -234,6 +234,17 @@ window.onIHZLayoutReady = function () {
   }
   var meta = window.IHZ_P_META || {};
   var cur = meta.cat || '';
+
+  // ---- 阅读计数：读取公开聚合接口（analytics.js 的 pv 按天累计）----
+  fetch('/api/tools?action=views&page=' + encodeURIComponent(location.pathname))
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) {
+      if (!j || !j.success) return;
+      var el = document.getElementById('pViews');
+      if (el) el.textContent = ' · 阅读 ' + (j.views || 0);
+    })
+    .catch(function () { /* 静默失败：阅读数仅作参考 */ });
+
   Promise.all([
     fetch('/api/articles?limit=500').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
     fetch('/articles/index.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
