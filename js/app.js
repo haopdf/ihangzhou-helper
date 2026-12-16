@@ -144,7 +144,7 @@ window.addEventListener('offline', function () {
     if (catLoadPromise) return catLoadPromise;
     catLoadPromise = new Promise(function (resolve) {
       var s = document.createElement('script');
-      s.src = 'js/data-categories.min.js?v=9f7c91bcfc';
+      s.src = 'js/data-categories.min.js?v=bb8937ad61';
       s.async = true;
       s.onload = function () {
         var list = window.IHZ_DATA_CATEGORIES;

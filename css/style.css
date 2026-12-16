@@ -2464,8 +2464,8 @@ body > .page, .art-list,
    ============================================ */
 
 .goods-section {
-  /* 与其他分区统一使用 --gutter，避免左右留白不一致 */
-  margin: 16px var(--gutter, 16px);
+  /* 与其他分区统一：本区块位于 .content 内，左右留白交给 .content 的 padding，避免双层留白导致比其它分区窄 */
+  margin: 16px 0;
 }
 
 /* 好物网格：2列布局（视觉更透气） */
