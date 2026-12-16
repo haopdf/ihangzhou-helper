@@ -128,7 +128,7 @@ export default async function handler(req, res) {
   const staticList = await getData();
   if (!staticList) return res.status(404).json({ success: false, error: '文章索引不可用' });
   const cms = (await loadCms()).map(function (a) {
-    a.url = '/p/' + encodeURIComponent(a.slug);
+    a.url = '/p/' + a.slug;
     return a;
   });
   // CMS 新文在前（与 articles.html 一致），按 slug 去重
@@ -139,7 +139,7 @@ export default async function handler(req, res) {
     return true;
   });
   list.forEach(function (a) {
-    if (!a.url) a.url = 'articles/' + encodeURIComponent(a.slug) + '.html';
+    if (!a.url) a.url = 'articles/' + a.slug + '.html';
   });
 
   // kw：多关键词（| / ，/ 、/ 空格 分隔），命中标题、分类、摘要、tags/topics 即算
