@@ -248,17 +248,18 @@
         }
 
         // 搜索（频道内搜索）
-        var searchInput = document.getElementById('headerSearchInput');
-        if (searchInput) {
-          searchInput.addEventListener('input', function (e) {
+        // 搜索（频道内搜索；委托到 document，避免早于顶栏注入时绑定丢失）
+        if (!window._ihzChanSearchBound) {
+          window._ihzChanSearchBound = true;
+          document.addEventListener('input', function (e) {
+            if (!e.target || e.target.id !== 'headerSearchInput') return;
+            var g = document.getElementById('serviceGrid');
+            if (!g) return;
             var q = e.target.value.trim().toLowerCase();
-            if (!q) {
-              grid.querySelectorAll('.sitem').forEach(function (el) { el.style.display = 'flex'; });
-              return;
-            }
-            grid.querySelectorAll('.sitem').forEach(function (el) {
-              var name = el.querySelector('.sname').textContent.toLowerCase();
-              var desc = el.querySelector('.sdesc').textContent.toLowerCase();
+            if (!q) { g.querySelectorAll('.sitem').forEach(function (el) { el.style.display = 'flex'; }); return; }
+            g.querySelectorAll('.sitem').forEach(function (el) {
+              var name = el.querySelector('.sname') ? el.querySelector('.sname').textContent.toLowerCase() : '';
+              var desc = el.querySelector('.sdesc') ? el.querySelector('.sdesc').textContent.toLowerCase() : '';
               el.style.display = (name.indexOf(q) >= 0 || desc.indexOf(q) >= 0) ? 'flex' : 'none';
             });
           });

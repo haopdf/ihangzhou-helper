@@ -216,9 +216,10 @@ window.onIHZLayoutReady = function () {
   var it = document.querySelector('.nav-item[data-target="articles"]');
   if (it) it.classList.add('active');
   // 顶栏搜索：回车跳转文章列表页搜索
-  var si = document.getElementById('headerSearchInput');
-  if (si) si.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && si.value.trim()) location.href = '/articles.html?q=' + encodeURIComponent(si.value.trim());
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || !e.target || e.target.id !== 'headerSearchInput') return;
+    var v = e.target.value.trim();
+    if (v) location.href = '/articles.html?q=' + encodeURIComponent(v);
   });
 };
 </script>

@@ -899,14 +899,12 @@ document.getElementById('listView').style.display = 'none';
         renderList(btn.dataset.type, document.getElementById('headerSearchInput').value);
       });
 
-      // 搜索
-      var searchInput = document.getElementById('headerSearchInput');
-      if (searchInput) {
-        searchInput.addEventListener('input', function () {
-          var active = document.querySelector('.p-badge.active');
-          renderList(active ? active.dataset.type : 'all', searchInput.value);
-        });
-      }
+      // 搜索（事件委托，避免早于顶栏注入时绑定丢失）
+      document.addEventListener('input', function (e) {
+        if (!e.target || e.target.id !== 'headerSearchInput') return;
+        var active = document.querySelector('.p-badge.active');
+        renderList(active ? active.dataset.type : 'all', e.target.value);
+      });
 
       // 路由变化（前进/后退）
       window.addEventListener('popstate', route);
