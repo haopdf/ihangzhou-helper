@@ -36,6 +36,13 @@
     .p-neighbor .p-iv{font-size:11px;color:var(--text-muted);margin-top:2px}
     .p-neighbor a{font-size:12px;color:var(--primary);text-decoration:none;white-space:nowrap;padding-left:8px}
     .p-empty{text-align:center;padding:60px 20px;color:var(--text-muted)}
+    /* 具体指南页：紧凑条目（替代整屏大导航卡） */
+    .p-mini{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg-card);border:1px solid var(--border-light);border-radius:10px;text-decoration:none;color:inherit}
+    .p-mini+.p-mini{margin-top:8px}
+    .p-mini:active{opacity:.7}
+    .p-mini .p-mini-n{font-size:13.5px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .p-mini .p-mini-d{font-size:11px;color:var(--text-muted);margin-left:auto;text-align:right;white-space:nowrap;padding-left:8px}
+    .p-mini .p-mini-a{color:var(--primary);font-size:16px;flex:none}
     @media(min-width:768px){.p-cards{grid-template-columns:repeat(3,1fr);max-width:1180px;margin:0 auto}}
   </style>
   <style>
@@ -53,7 +60,6 @@
       var data=window.LIFE_DATA?window.LIFE_DATA[id]:null;
       var c=document.getElementById('lfContainer');
       var ht=document.getElementById('headerTitle');
-      var badgeClean=function(s){return s.replace(/[\[\]]/g,'');};
       var gridHtml='';
       var keys=window.LIFE_DATA?Object.keys(window.LIFE_DATA):[];
       keys.forEach(function(k){var v=window.LIFE_DATA[k];gridHtml+='<a class="p-card" href="life.html?id='+k+'"><span class="p-card-ico">'+badgeClean(v.badge)+'</span><div><div class="p-neighbor-grid">'+v.name+'</div><div class="p-card-desc">'+v.subtitle+'</div></div></a>';});
@@ -83,14 +89,17 @@
         document.title=data.name+' · 杭州生活 · iHangzhou';
         if(ht)ht.textContent='🏠 '+data.name;
         var h='<div class="p-hero"><div class="p-hero-inner"><div class="p-hero-title">'+data.name+'</div><div class="p-hero-sub">'+data.subtitle+'</div></div></div>';
-        h+='<div class="p-cards">'+gridHtml+'</div>';
+        // 具体指南页不再铺整屏大导航卡：正文 = 贴士 + 实用链接 + 相关文章，底部给紧凑的其他指南
         h+='<div class="p-feat">💡 '+data.tips+'</div>';
         if(data.links&&data.links.length){
-          h+='<div class="p-cards"><h3>🔗 相关链接</h3>';
+          h+='<div class="p-cards"><h3>🔗 实用链接</h3>';
           data.links.forEach(function(l){h+='<div class="p-neighbor"><div><div class="p-card-name">'+l.n+'</div><div class="p-iv">'+l.d+'</div></div>'+(l.u?'<a href="'+l.u+'" rel="noopener noreferrer" target="_blank">前往 →</a>':'')+'</div>';});
           h+='</div>';
         }
+        h+='<div class="p-cards" id="lfArts"><h3>📚 相关杭州故事</h3><div class="p-empty">加载中…</div></div>';
+        h+=otherGuides(id);
         c.innerHTML=h;
+        loadLifeArts(data.name, data.subtitle);
         if(window.IHZW&&IHZW.prependCrumb)IHZW.prependCrumb(document.body,'杭州生活',data.name);
       } else {
         if(ht)ht.textContent='🏠 杭州生活';
@@ -98,6 +107,56 @@
         if(window.IHZW&&IHZW.prependCrumb)IHZW.prependCrumb(document.body,'杭州生活','全部指南');
       }
     }
+    function badgeClean(s){return String(s==null?'':s).replace(/[\[\]]/g,'');}
+
+    /* 其他指南：紧凑列表，避免具体页被大卡导航淹没 */
+    function otherGuides(exceptKey){
+      var keys=Object.keys(window.LIFE_DATA||{}).filter(function(k){return k!==exceptKey;});
+      if(!keys.length) return '';
+      return '<div class="p-cards"><h3>🗂️ 其他生活指南</h3>'+keys.map(function(k){
+        var v=window.LIFE_DATA[k];
+        return '<a class="p-mini" href="life.html?id='+k+'">' +
+          '<span>'+badgeClean(v.badge)+'</span>' +
+          '<span class="p-mini-n">'+v.name+'</span>' +
+          '<span class="p-mini-d">'+v.subtitle+'</span>' +
+          '<span class="p-mini-a">›</span></a>';
+      }).join('')+'</div>';
+    }
+
+    /* 相关杭州故事：服务端按需匹配，失败回退本地索引 */
+    function loadLifeArts(name, subtitle){
+      var el=document.getElementById('lfArts');
+      if(!el) return;
+      var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});};
+      var draw=function(list){
+        if(!list.length){ el.innerHTML='<h3>📚 相关杭州故事</h3><div class="p-empty">暂无相关故事</div>'; return; }
+        el.innerHTML='<h3>📚 相关杭州故事</h3>'+list.slice(0,6).map(function(a){
+          return '<a class="p-mini" href="'+(a.url||('articles/'+a.slug+'.html'))+'">' +
+            '<span class="p-mini-n">'+esc(a.title)+'</span>' +
+            '<span class="p-mini-d">'+esc(a.cat||'')+'</span>' +
+            '<span class="p-mini-a">›</span></a>';
+        }).join('');
+      };
+      var q=encodeURIComponent(name+' '+subtitle);
+      fetch('/api/articles-index?q='+q+'&limit=6')
+        .then(function(r){return r.ok?r.json():null;})
+        .then(function(j){ if(j&&j.success&&Array.isArray(j.data)) return j.data; throw new Error('api'); })
+        .then(draw)
+        .catch(function(){
+          fetch('articles/index.json')
+            .then(function(r){return r.json();})
+            .then(function(list){
+              var kw=(name+subtitle).split(/[·\s]+/).filter(Boolean), out=[];
+              list.forEach(function(a){
+                var text=(a.title||'')+(a.summary||'')+(a.cat||'');
+                for(var i=0;i<kw.length;i++){ if(text.indexOf(kw[i])>=0){ out.push(a); break; } }
+              });
+              draw(out.slice(0,6));
+            })
+            .catch(function(){ draw([]); });
+        });
+    }
+
     (function(){var id=(location.search.split('id=')[1]||'').split('&')[0];renderLife(decodeURIComponent(id));})();
   </script>
   <script>if(window.IZ&&IZ.layout){document.addEventListener('DOMContentLoaded',IZ.layout.init)}</script>
