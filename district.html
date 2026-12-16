@@ -818,7 +818,7 @@
       });
       var scenicHtml = groupOrder.map(function (type) {
         var items = groups[type].map(function (s) {
-          var imgName = (s.name || '').replace(/[\s（）()·、\/]/g, '-');
+          var imgName = (s.name || '').replace(/[\s（）()·、\/+]/g, '-');
           var imgSrc = 'images/scenic/district/' + d.id + '-' + (s._idx+1) + '-' + imgName + '.jpg';
           return '<div class="p-cards-item" data-name="' + s.name + '" data-district="' + d.name + '" data-desc="' + (s.desc || '').replace(/"/g, '&quot;') + '">' +
             '<div class="p-cards-img" data-img="' + imgSrc + '" data-name="' + s.name + '">' +
