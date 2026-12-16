@@ -17,23 +17,23 @@
   <style>
 :root{--primary:#0ea5e9;--primary-dark:#0369a1;}
     /* 区县列表页专属样式 */
-    .p-hero {
+    #listView .p-hero {
       background: linear-gradient(135deg, var(--primary), #0284c7);
       color: #fff;
       padding: 22px 16px 18px 16px;
       text-align: center;
     }
-    .p-hero h1 {
+    #listView .p-hero h1 {
       font-size: 20px;
       font-weight: 700;
       margin: 0 0 6px;
     }
-    .p-hero p {
+    #listView .p-hero p {
       font-size: 13px;
       opacity: 0.92;
       line-height: 1.5;
     }
-    .p-infogrid {
+    #listView .p-infogrid {
       display: flex;
       justify-content: center;
       gap: 14px;
@@ -41,14 +41,14 @@
       font-size: 11px;
       opacity: 0.88;
     }
-    .district-stats span {
+    #listView .district-stats span {
       background: rgba(255,255,255,0.18);
       padding: 4px 16px;
       border-radius: 12px;
       font-weight: 500;
     }
 
-    .p-section {
+    #listView .p-section {
       display: flex;
       gap: 6px;
       padding: 10px 16px;
@@ -57,14 +57,14 @@
       border-bottom: 1px solid var(--border);
       -webkit-overflow-scrolling: touch;
     }
-    .p-section::-webkit-scrollbar { display: none; }
+    #listView .p-section::-webkit-scrollbar { display: none; }
     /* PC 宽屏限宽居中（与全站 .content 一致），避免 hero 与内容被拉伸得比其它页面宽 */
     #listView, #detailView {
       max-width: 1240px;
       margin-left: auto;
       margin-right: auto;
     }
-    .p-badge {
+    #listView .p-badge {
       flex-shrink: 0;
       padding: 6px 16px;
       background: var(--bg-alt);
@@ -76,22 +76,22 @@
       -webkit-tap-highlight-color: transparent;
       transition: all 0.2s;
     }
-    .p-badge.active {
+    #listView .p-badge.active {
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
     }
 
-    .p-cards {
+    #listView .p-cards {
       padding: 12px 16px 80px 16px;
       display: grid;
       gap: 12px;
     }
     /* 列表卡片是多块级结构（标题行/标签/描述/信息行），必须保持块级堆叠；
        channel.css .p-card{display:flex} 会把它排成一行导致桌面横向溢出 */
-    #districtList .p-card { display: block; }
+    #listView #districtList .p-card { display: block; }
 
-    .p-card {
+    #listView .p-card {
       background: var(--bg-card);
       border-radius: 12px;
       padding: 14px;
@@ -104,57 +104,57 @@
       color: var(--text);
       display: block;
     }
-    .p-card:active {
+    #listView .p-card:active {
       transform: scale(0.98);
       box-shadow: var(--shadow-md);
     }
-    .p-hero-inner {
+    #listView .p-hero-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 8px;
     }
-    .p-hero-title-row {
+    #listView .p-hero-title-row {
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .p-hero-title {
+    #listView .p-hero-title {
       font-size: 16px;
       font-weight: 700;
       color: var(--text);
     }
-    .p-badge-badge {
+    #listView .p-badge-badge {
       font-size: 10px;
       padding: 2px 16px;
       border-radius: 8px;
       font-weight: 600;
     }
-    .p-badge-badge.主城 { background: #fef3c7; color: #92400e; }
-    .p-badge-badge.副城 { background: #dbeafe; color: #1e40af; }
-    .p-badge-badge.县级市 { background: #dcfce7; color: #166534; }
-    .p-badge-badge.县 { background: #fce7f3; color: #9f1239; }
-    [data-theme="dark"] .p-badge-badge.主城 { background: #78350f; color: #fef3c7; }
-    [data-theme="dark"] .p-badge-badge.副城 { background: #1e3a8a; color: #dbeafe; }
-    [data-theme="dark"] .p-badge-badge.县级市 { background: #14532d; color: #dcfce7; }
-    [data-theme="dark"] .p-badge-badge.县 { background: #831843; color: #fce7f3; }
-    .p-card-desc {
+    #listView .p-badge-badge.主城 { background: #fef3c7; color: #92400e; }
+    #listView .p-badge-badge.副城 { background: #dbeafe; color: #1e40af; }
+    #listView .p-badge-badge.县级市 { background: #dcfce7; color: #166534; }
+    #listView .p-badge-badge.县 { background: #fce7f3; color: #9f1239; }
+    #listView [data-theme="dark"] .p-badge-badge.主城 { background: #78350f; color: #fef3c7; }
+    #listView [data-theme="dark"] .p-badge-badge.副城 { background: #1e3a8a; color: #dbeafe; }
+    #listView [data-theme="dark"] .p-badge-badge.县级市 { background: #14532d; color: #dcfce7; }
+    #listView [data-theme="dark"] .p-badge-badge.县 { background: #831843; color: #fce7f3; }
+    #listView .p-card-desc {
       font-size: 18px;
       color: var(--text-muted);
     }
-    .p-badge {
+    #listView .p-badge {
       font-size: 12px;
       color: var(--primary);
       font-weight: 500;
       margin-bottom: 6px;
     }
-    .p-card-desc {
+    #listView .p-card-desc {
       font-size: 12px;
       color: var(--text-secondary);
       line-height: 1.5;
       margin-bottom: 10px;
     }
-    .p-inforow {
+    #listView .p-inforow {
       display: flex;
       gap: 12px;
       font-size: 11px;
@@ -162,7 +162,7 @@
       padding-top: 8px;
       border-top: 1px dashed var(--border);
     }
-    .p-inforow-item {
+    #listView .p-inforow-item {
       display: flex;
       align-items: center;
       gap: 3px;
@@ -177,6 +177,7 @@
       color: #fff;
       padding: 26px 16px 20px 16px;
       padding-top: max(24px, env(safe-area-inset-top));
+      text-align: left;
     }
     .p-back {
       display: inline-flex;
@@ -537,6 +538,67 @@
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
     }
+    /* ========= 中和 channel.min.css 同名组件对详情页的污染（该样式表后置加载） ========= */
+    #detailView .p-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,255,255,.18);
+      color: #fff;
+      padding: 6px 16px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      margin: 0 0 12px;
+    }
+    #detailView .p-hero .p-badge {
+      display: block;
+      background: transparent;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 400;
+      padding: 0;
+      margin: 0 0 12px;
+      border-radius: 0;
+      opacity: .92;
+    }
+    #detailView .p-hero .p-infogrid {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 6px;
+      margin: 12px 0 0;
+      border: none;
+      border-radius: 0;
+      overflow: visible;
+      background: transparent;
+      padding: 0;
+      font-size: 11px;
+    }
+    #detailView .p-hero .p-inforow {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255,255,255,.18);
+      color: #fff;
+      border: none;
+      border-bottom: none;
+      border-radius: 10px;
+      padding: 4px 16px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    #detailView .p-section {
+      display: block;
+      margin: 14px;
+      padding: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+
     /* ========= 桌面端：区县详情页布局修正 ========= */
     @media (min-width: 1024px) {
       /* Hero 圆角 + 居中；margin:0 与面包屑底贴齐（food/travel 同标准） */
@@ -756,7 +818,7 @@
       });
       var scenicHtml = groupOrder.map(function (type) {
         var items = groups[type].map(function (s) {
-          var imgName = (s.name || '').replace(/[\s（）()·、]/g, '-');
+          var imgName = (s.name || '').replace(/[\s（）()·、\/]/g, '-');
           var imgSrc = 'images/scenic/district/' + d.id + '-' + (s._idx+1) + '-' + imgName + '.jpg';
           return '<div class="p-cards-item" data-name="' + s.name + '" data-district="' + d.name + '" data-desc="' + (s.desc || '').replace(/"/g, '&quot;') + '">' +
             '<div class="p-cards-img" data-img="' + imgSrc + '" data-name="' + s.name + '">' +
