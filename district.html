@@ -631,10 +631,10 @@
       <h1>杭州 13 区县导航</h1>
       <p>10 区 · 1 县级市 · 2 县｜每个区县都有它的脾气</p>
       <div class="district-stats">
-        <span>主城 4</span>
-        <span>副城 5</span>
-        <span>县级市 1</span>
-        <span>县 2</span>
+        <span data-type="主城">主城 4</span>
+        <span data-type="副城">副城 6</span>
+        <span data-type="县级市">县级市 1</span>
+        <span data-type="县">县 2</span>
       </div>
     </div>
 
@@ -893,6 +893,15 @@ document.getElementById('listView').style.display = 'none';
     function init() {
       // 本地兜底数据已内联（不依赖 API），直接用
       allDistricts = buildFallbackDistricts();
+
+      // hero 统计数字按实际数据实时计算，避免写死导致与列表/筛选对不上（如副城应为 6）
+      var typeCounts = {};
+      allDistricts.forEach(function (d) { typeCounts[d.type] = (typeCounts[d.type] || 0) + 1; });
+      document.querySelectorAll('.district-stats span[data-type]').forEach(function (s) {
+        var t = s.getAttribute('data-type');
+        if (typeCounts[t]) s.textContent = t + ' ' + typeCounts[t];
+      });
+
       renderList('all', '');
       route();
 
