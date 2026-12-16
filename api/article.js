@@ -140,7 +140,7 @@ function renderHtml(article, slug) {
     mainEntityOfPage: { '@type': 'WebPage', '@id': url }
   };
 
-  const ASSET_VER = 'ac693d8d30';
+  const ASSET_VER = '29a53c7b0f';
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>

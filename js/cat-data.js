@@ -30,7 +30,7 @@ window.CAT_DATA = [
           ['🌸', '法喜寺', 'place.html?id=faxi'], ['🌉', '断桥残雪', 'scenic.html?id=xihu-duanqiao']
         ],
         ft: [
-          ['🎫', '灵隐寺门票与路线', '飞来峰 45 + 灵隐寺 30，含交通与组合玩法', 'place.html?id=lingyin'],
+          ['🎫', '灵隐寺门票与路线', '免票·需预约，含交通与组合玩法', 'place.html?id=lingyin'],
           ['🌊', '西湖十景全攻略', '苏堤春晓到断桥残雪，附最佳时间与机位', 'place.html?id=westlake'],
           ['🛶', '西溪湿地摇橹船', '秋雪庵芦苇与渔家烟雨，购票与班次', 'place.html?id=xixi']
         ],
