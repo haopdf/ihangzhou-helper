@@ -144,7 +144,7 @@ window.addEventListener('offline', function () {
     if (catLoadPromise) return catLoadPromise;
     catLoadPromise = new Promise(function (resolve) {
       var s = document.createElement('script');
-      s.src = 'js/data-categories.min.js?v=00db169616';
+      s.src = 'js/data-categories.min.js?v=0eabd07410';
       s.async = true;
       s.onload = function () {
         var list = window.IHZ_DATA_CATEGORIES;
@@ -2846,9 +2846,21 @@ function init() {
   renderNewsBanner();
   renderHotServices();
   renderHotKeywords();
-  // 首页不再默认渲染 tabs 和 serviceGrid，搜索时才显示结果区
-  bindEvents();
-  aiLoadHistory();
+    // 首页不再默认渲染 tabs 和 serviceGrid，搜索时才显示结果区
+    bindEvents();
+    // 顶栏全站搜索跳转：index.html?q=公积金 → 直接展示搜索结果
+    try {
+      var initQ = new URLSearchParams(location.search).get('q');
+      if (initQ && initQ.trim()) {
+        var si0 = $('#searchInput');
+        if (si0) si0.value = initQ.trim();
+        document.body.classList.add('search-mode');
+        var tb0 = document.getElementById('topbar');
+        if (tb0) tb0.classList.add('searching');
+        globalSearch(initQ.trim());
+      }
+    } catch (e) { }
+    aiLoadHistory();
   bindAIEvents();
   updateMeCounters();
     var now = new Date();

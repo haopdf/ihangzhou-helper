@@ -258,6 +258,34 @@
       try { input.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
     }
     cancel.addEventListener('click', closeSearch);
+
+    // 未绑定「页内搜索」的页面（生活指南 / 栏目聚合 / 潮汐等）：顶栏搜索 = 跳首页搜索结果。
+    // 已绑定页内搜索的页面在脚本里设置 window.IHZ_HEADER_SEARCH_LOCAL = true，不参与跳转。
+    var localSearch = !!window.IHZ_HEADER_SEARCH_LOCAL;
+    var navTimer = null;
+    function goGlobalSearch() {
+      var v = input.value.trim();
+      if (!v) return;
+      var p = location.pathname;
+      if (p === '/' || /\/index\.html$/.test(p)) {
+        try { input.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+        return;
+      }
+      var base = location.protocol === 'file:' ? 'index.html' : '/index.html';
+      location.href = base + '?q=' + encodeURIComponent(v);
+    }
+    if (!localSearch) {
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === 'Search') {
+          clearTimeout(navTimer);
+          goGlobalSearch();
+        }
+      });
+      input.addEventListener('input', function () {
+        clearTimeout(navTimer);
+        navTimer = setTimeout(goGlobalSearch, 1200);
+      });
+    }
   }
 
   /**
@@ -271,6 +299,11 @@
     }
     // 暴露搜索输入框给页面用
     if (window.IZ_PAGE) window.IHZ_SEARCH_INPUT = document.getElementById('headerSearchInput');
+    // 未接入页内搜索的页面，提示这里是全站搜索
+    var searchInput = document.getElementById('headerSearchInput');
+    if (searchInput && !window.IHZ_HEADER_SEARCH_LOCAL) {
+      searchInput.setAttribute('placeholder', '搜索社保 / 公积金 / 办事…');
+    }
   }
 
   function init() {
