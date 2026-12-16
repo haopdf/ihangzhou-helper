@@ -2379,7 +2379,7 @@ body > .page, .art-list,
    ============================================ */
 
 .tomorrow-hint {
-  margin: 10px 14px;
+  margin: 10px var(--gutter, 16px);
   background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
   border-radius: 12px;
   padding: 12px 14px;
@@ -2434,7 +2434,7 @@ body > .page, .art-list,
 }
 
 .seasonal-tip {
-  margin: 8px 14px;
+  margin: 8px var(--gutter, 16px);
   background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%);
   border-radius: 10px;
   padding: 10px 14px;
@@ -4325,6 +4325,8 @@ body.search-mode .tide-feature {
   #pageHome .district-info,
   #pageHome .district-nav,
   #pageHome .news-banner,
+  #pageHome .tomorrow-hint,
+  #pageHome .seasonal-tip,
   #pageHome .content,
   #pageHome .cat-subs-hero,
   #pageHome .sub-grid {
