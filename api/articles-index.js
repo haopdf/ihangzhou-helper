@@ -42,6 +42,8 @@ async function loadCms() {
           title: String(m.title),
           cat: m.cat || '未分类',
           summary: m.summary || '',
+          tags: Array.isArray(m.tags) ? m.tags.map(String) : [],
+          topics: Array.isArray(m.topics) ? m.topics.map(String) : [],
           words: 0,
           cms: true,
           publishedAt: m.publishedAt || ''
@@ -131,7 +133,7 @@ export default async function handler(req, res) {
   });
   // CMS 新文在前（与 articles.html 一致），按 slug 去重
   const seen = {};
-  const list = cms.concat(staticList).filter(function (a) {
+  let list = cms.concat(staticList).filter(function (a) {
     if (!a || !a.slug || seen[a.slug]) return false;
     seen[a.slug] = 1;
     return true;
@@ -139,6 +141,18 @@ export default async function handler(req, res) {
   list.forEach(function (a) {
     if (!a.url) a.url = 'articles/' + encodeURIComponent(a.slug) + '.html';
   });
+
+  // kw：多关键词（| / ，/ 、/ 空格 分隔），命中标题、分类、摘要、tags/topics 即算
+  const kwParam = String(searchParams.get('kw') || '').trim();
+  if (kwParam) {
+    const terms = kwParam.split(/[|,，、\s]+/).filter(Boolean);
+    if (terms.length) {
+      list = list.filter(function (a) {
+        const hay = [a.title, a.cat, a.summary, (a.tags || []).join(' '), (a.topics || []).join(' ')].join(' ');
+        return terms.some(function (t) { return hay.includes(t); });
+      });
+    }
+  }
 
   // 有关键词 → 匹配；无关键词 → 以全量列表承载（供 cat 等条件独立使用）
   let rows = kws.length

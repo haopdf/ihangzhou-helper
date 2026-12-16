@@ -6,6 +6,7 @@ const __require = createRequire(import.meta.url);
 function reqJson(rel) { try { return __require(rel); } catch (e) { return null; } }
 import { get, put } from '@vercel/blob';
 import { checkAdminAuth, getClientIp } from '../lib/auth.js';
+import { lunarDate, tideInfo, tideStr, TIDE_SPOTS } from '../lib/tide-calc.js';
 const FEEDBACK_BLOB = 'feedbacks.json';
 
 async function readFeedbacks() {
@@ -482,6 +483,37 @@ async function handleViews(req, res) {
   }
 }
 
+// ===== 钱塘江潮汐（今日/指定日期，供 today.html 等页面直显）=====
+async function handleTide(req, res) {
+  const dateStr = String(req.query.date || '').slice(0, 10);
+  let d;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    d = new Date(dateStr + 'T12:00:00');
+    if (isNaN(d.getTime())) return res.status(400).json({ success: false, error: 'date 非法' });
+  } else {
+    d = new Date();
+  }
+  try {
+    const lunar = lunarDate(d);
+    const tide = tideInfo(lunar.day);
+    const months = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
+    const days = ['初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十', '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'];
+    return res.status(200).json({
+      success: true,
+      date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+      lunar: `农历${months[lunar.month - 1]}月${days[lunar.day - 1]}`,
+      level: tide.level.label,
+      day: tideStr(tide.day),
+      night: tideStr(tide.night),
+      spots: TIDE_SPOTS.map(function (p) {
+        return { name: p.name, desc: p.desc || '', day: tideStr((tide.day + p.offset) % 1440), night: tideStr((tide.night + p.offset) % 1440) };
+      })
+    });
+  } catch (e) {
+    return res.status(500).json({ success: false, error: e.message });
+  }
+}
+
 // ===== 主入口 =====
 export default async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -516,6 +548,8 @@ export default async (req, res) => {
         return await handleHeatmap(req, res);
       case 'views':
         return await handleViews(req, res);
+      case 'tide':
+        return await handleTide(req, res);
       case 'keywords':
       case 'keywords_batch':
         return await handleKeywords(req, res);

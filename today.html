@@ -62,12 +62,12 @@
       </a>
     </div>
 
-    <div class="td-sec">🌊 钱塘江潮汐 <a class="more" href="tide.html">观潮攻略 ›</a></div>
+    <div class="td-sec">🌊 钱塘江潮汐 <a class="more" href="tide.html">全部观潮点 ›</a></div>
     <a class="td-tide" href="tide.html">
       <span class="ti">🌊</span>
-      <span>
-        <div class="tt">每日两潮 · 市区可看</div>
-        <div class="ts">城市阳台、六和听涛步行可达；农历初一/十五前后潮最大，观潮前 30 分钟到场。</div>
+      <span style="min-width:0">
+        <div class="tt" id="thTideTitle">今日潮汐 · 加载中…</div>
+        <div class="ts" id="thTideBody">农历初一/十五前后潮最大，观潮前 30 分钟到场。</div>
       </span>
       <span class="ta">›</span>
     </a>
@@ -83,6 +83,9 @@
       <a class="td-card" href="banshi.html"><div class="k">📋 办事大厅</div><div class="v" style="font-size:15px;margin-top:6px">落户 · 证件 · 补贴</div></a>
       <a class="td-card" href="articles.html"><div class="k">📚 杭州故事</div><div class="v" style="font-size:15px;margin-top:6px">2700+ 篇攻略</div></a>
     </div>
+
+    <div class="td-sec">🎟️ 近期活动 · 新政 <a class="more" href="articles.html?q=%E6%B4%BB%E5%8A%A8">更多 ›</a></div>
+    <div class="td-news" id="todayEvents"><div class="td-empty">加载中…</div></div>
 
     <div class="td-sec">📰 最新本地资讯 <a class="more" href="articles.html">全部文章 ›</a></div>
     <div class="td-news" id="todayNews"><div class="td-empty">加载中…</div></div>
@@ -152,6 +155,41 @@
         })
         .catch(function () { document.getElementById('thGold').textContent = '—'; });
 
+      // ===== 钱塘江潮汐（站内推算接口，含农历与潮级）=====
+      fetch('/api/tools?action=tide')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var tEl = document.getElementById('thTideTitle'), bEl = document.getElementById('thTideBody');
+          if (!j || !j.success) { tEl.textContent = '今日潮汐 · 暂不可用'; return; }
+          tEl.textContent = j.lunar + ' · ' + j.level;
+          var yc = pickSpot(j.spots, ['钱江新城城市阳台', '城市阳台']);
+          var yg = pickSpot(j.spots, ['海宁盐官', '盐官']);
+          var parts = [];
+          if (yc) parts.push('城市阳台 日潮 ' + yc.day + ' / 夜潮 ' + yc.night);
+          if (yg) parts.push('盐官 日潮 ' + yg.day + ' / 夜潮 ' + yg.night);
+          bEl.textContent = parts.length ? parts.join('；') + '。' : '每日两潮，观潮前 30 分钟到场。';
+        })
+        .catch(function () { document.getElementById('thTideTitle').textContent = '今日潮汐 · 暂不可用'; });
+
+      // ===== 近期活动 · 新政（从站点索引按关键词聚合）=====
+      var EVENT_KW = '演出|演唱会|音乐节|话剧|展览|艺术展|市集|赛事|马拉松|比赛|活动|通知|公告|补贴|落户|政策|调整|开幕';
+      fetch('/api/articles-index?kw=' + encodeURIComponent(EVENT_KW) + '&limit=8')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var box = document.getElementById('todayEvents');
+          var list = (j && Array.isArray(j.data)) ? j.data.filter(function (a) { return a && a.slug && a.title; }) : [];
+          if (!list.length) { box.innerHTML = '<div class="td-empty">近期暂无收录活动/新政</div>'; return; }
+          box.innerHTML = list.slice(0, 6).map(function (a) {
+            var d = String(a.publishedAt || '').slice(5, 10);
+            return '<a class="td-ni" href="' + (a.url || ('/p/' + encodeURIComponent(a.slug))) + '">' +
+              '<div class="t">' + esc(a.title) + '</div>' +
+              '<div class="m">' + esc(a.cat || '') + (d ? ' · ' + d : '') + '</div></a>';
+          }).join('');
+        })
+        .catch(function () {
+          document.getElementById('todayEvents').innerHTML = '<div class="td-empty">活动/新政加载失败</div>';
+        });
+
       // ===== 最新本地资讯（CMS 新文，链接 /p/<slug>）=====
       fetch('/api/articles?limit=6')
         .then(function (r) { return r.ok ? r.json() : null; })
@@ -169,6 +207,16 @@
         .catch(function () {
           document.getElementById('todayNews').innerHTML = '<div class="td-empty">资讯加载失败，<a href="articles.html" style="color:var(--primary)">查看文章列表</a></div>';
         });
+
+      function pickSpot(spots, names) {
+        if (!Array.isArray(spots)) return null;
+        for (var i = 0; i < names.length; i++) {
+          for (var k = 0; k < spots.length; k++) {
+            if (spots[k].name.indexOf(names[i]) >= 0) return spots[k];
+          }
+        }
+        return null;
+      }
 
       function weekNo(d) {
         var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
