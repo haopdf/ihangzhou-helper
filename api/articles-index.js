@@ -143,7 +143,7 @@ export default async function handler(req, res) {
   });
 
   // kw：多关键词（| / ，/ 、/ 空格 分隔），命中标题、分类、摘要、tags/topics 即算
-  const kwParam = String(searchParams.get('kw') || '').trim();
+  const kwParam = String((req.query && req.query.kw) || '').trim();
   if (kwParam) {
     const terms = kwParam.split(/[|,，、\s]+/).filter(Boolean);
     if (terms.length) {
