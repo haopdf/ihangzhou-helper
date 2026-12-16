@@ -144,7 +144,7 @@ window.addEventListener('offline', function () {
     if (catLoadPromise) return catLoadPromise;
     catLoadPromise = new Promise(function (resolve) {
       var s = document.createElement('script');
-      s.src = 'js/data-categories.min.js?v=0eabd07410';
+      s.src = 'js/data-categories.min.js?v=9f7c91bcfc';
       s.async = true;
       s.onload = function () {
         var list = window.IHZ_DATA_CATEGORIES;
@@ -299,6 +299,8 @@ function copyText(text, name) {
   function renderServices(tabId) {
     var grid = $('#serviceGrid');
     if (!grid) return;
+    // 搜索态下结果网格由 doGlobalSearch 独占，避免 CMS 数据刷新把它覆盖回分类列表
+    if (state.searchQuery) return;
     if (!DATA.categories || !DATA.categories.length) return;
     var category = null;
     for (var i = 0; i < DATA.categories.length; i++) {
@@ -641,6 +643,7 @@ function copyText(text, name) {
   // 清空搜索：恢复首页内容、移除搜索状态
   window.clearSearch = function () {
     document.body.classList.remove('search-mode');
+    state.searchQuery = '';
     var topbar = document.getElementById('topbar');
     if (topbar) topbar.classList.remove('searching');
     var si = $('#searchInput');
