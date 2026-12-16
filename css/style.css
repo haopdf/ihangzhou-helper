@@ -3982,7 +3982,7 @@ body { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 12px); }
 
 /* ===== 杭州怎么玩：精选攻略入口（与其它分区同宽的网格卡） ===== */
 .explore-section { padding: 14px var(--gutter, 16px) 4px; }
-.explore-title { font-size: 15px; font-weight: 700; padding: 0 16px 10px; color: var(--text); }
+.explore-title { font-size: 15px; font-weight: 700; padding: 0 0 10px; color: var(--text); }
 .explore-scroll {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
