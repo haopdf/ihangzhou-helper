@@ -1698,6 +1698,18 @@ body > .page, .art-list,
 .district-hero, .channel-header { max-width: 100%; }
 }
 
+/* 「杭州今日」区块标题：与其它分区一样走 --gutter，避免通栏溢出 */
+.th-head { margin: 16px var(--gutter, 16px) 8px; min-width: 0; }
+.th-head h2 { min-width: 0; }
+.th-head .tip {
+  margin-left: auto;
+  min-width: 0;
+  max-width: 62%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* ===== 今日杭州实时信息流卡片 ===== */
 .today-hangzhou {
   display: grid;
@@ -2452,7 +2464,8 @@ body > .page, .art-list,
    ============================================ */
 
 .goods-section {
-  margin: 16px 14px;
+  /* 与其他分区统一使用 --gutter，避免左右留白不一致 */
+  margin: 16px var(--gutter, 16px);
 }
 
 /* 好物网格：2列布局（视觉更透气） */
@@ -4306,6 +4319,7 @@ body.search-mode .tide-feature {
   #pageHome .home-sec,
   #pageHome .home-sec,
   #pageHome .explore-section,
+  #pageHome .th-head,
   #pageHome .goods-section { max-width: 1180px; margin-left: auto; margin-right: auto; padding-left: 0; padding-right: 0; }
   #pageHome .cat-grid,
   #pageHome .wx-feed,
