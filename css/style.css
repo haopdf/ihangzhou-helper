@@ -3980,13 +3980,29 @@ body { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 12px); }
   body.ch-page #pageChannel { max-width: 1180px; margin: 0 auto; }
 }
 
-/* ===== 杭州怎么玩：精选攻略滑动卡片 ===== */
+/* ===== 杭州怎么玩：精选攻略入口（与其它分区同宽的网格卡） ===== */
 .explore-section { padding: 14px var(--gutter, 16px) 4px; }
 .explore-title { font-size: 15px; font-weight: 700; padding: 0 16px 10px; color: var(--text); }
-.explore-scroll { display: flex; gap: 10px; overflow-x: auto; padding: 0 0 8px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
-.explore-scroll::-webkit-scrollbar { display: none; }
-.explore-card { flex: 0 0 auto; width: 92px; background: var(--bg); border-radius: 14px; padding: 14px 8px 12px; text-align: center; scroll-snap-align: center; cursor: pointer; border: 1px solid transparent; transition: transform 0.15s ease; }
-.explore-card:active { transform: scale(0.94); }
+.explore-scroll {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 0 8px;
+}
+.explore-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 12px 8px 10px;
+  text-align: center;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--text);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+.explore-card:active { transform: scale(0.96); box-shadow: var(--shadow-md); }
 .ec-icon { font-size: 28px; display: block; margin-bottom: 4px; }
 .ec-name { font-size: 13px; font-weight: 700; color: var(--text); display: block; }
 .ec-tag { font-size: 10px; color: var(--text-muted); display: block; margin-top: 2px; }
@@ -4327,6 +4343,8 @@ body.search-mode .tide-feature {
   #pageHome .hot-strip { max-width: 1180px; margin-left: auto; margin-right: auto; padding-left: 0; padding-right: 0; }
   #pageHome .explore-title,
   #pageHome .explore-scroll { padding-left: 0; padding-right: 0; }
+  /* 杭州怎么玩：桌面六列一行，与 1180 容器同宽 */
+  #pageHome .explore-scroll { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   #pageHome .district-info { padding: 0; }
 
   /* 首页 .content 桌面端去侧边 padding：所有子元素统一对齐到 1180px（与 today-hangzhou / news-banner 同宽） */

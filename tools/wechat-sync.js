@@ -205,7 +205,7 @@ function generateArticleHTML(opts) {
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="iHangzhou 杭州生活助手">
   <link rel="canonical" href="${canonical}">
-  <link rel="stylesheet" href="../css/style.min.css?v=bb8937ad61">
+  <link rel="stylesheet" href="../css/style.min.css?v=ce446f30c8">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏔️</text></svg>">
   <style>
     .article-body { max-width: 720px; margin: 0 auto; padding: 16px; }
@@ -261,7 +261,7 @@ function generateArticleHTML(opts) {
   <div class="article-body">
     <article class="article-content">
 ${content}
-    </article><script src="../js/article-table-fix.min.js?v=bb8937ad61"></script><script src="../js/article-toc.min.js?v=bb8937ad61"></script>
+    </article><script src="../js/article-table-fix.min.js?v=ce446f30c8"></script><script src="../js/article-toc.min.js?v=ce446f30c8"></script>
   </div>
 
   <div class="article-footer">
