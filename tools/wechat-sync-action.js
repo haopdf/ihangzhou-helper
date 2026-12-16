@@ -12,8 +12,11 @@
  * 输出：articles/topics.json（选题列表，仅标题+摘要，不含全文）
  */
 
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const SITE_URL = (process.env.SITE_URL || 'https://www.ihangzhou.net').replace(/\/$/, '');
 // 可选：Vercel 配置了 CRON_SECRET 时需设置，否则 API 开放调用

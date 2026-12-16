@@ -15,8 +15,12 @@
  *   5. 自动生成 SEO meta 标签
  */
 
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
+import readline from 'node:readline';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const ARTICLES_DIR = path.join(__dirname, '..', 'articles');
 const INDEX_JSON = path.join(ARTICLES_DIR, 'index.json');
@@ -200,7 +204,6 @@ ${content}
 
 // 交互模式
 function interactive() {
-  const readline = require('readline');
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const ask = q => new Promise(r => rl.question(q, r));
 

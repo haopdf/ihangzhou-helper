@@ -607,7 +607,7 @@
 </table>
 </div>
 <div class="form-group"><label>回调 URL（复制到微信后台）</label><input id="wechatCallbackUrl" readonly style="background:#f8fafc;"></div>
-<div class="form-group"><label>Token（3-32位英文/数字，自定义）</label><input id="wechatTokenInput" placeholder="如: ihangzhou2024"></div>
+<div class="form-group"><label>Token（3-32位英文/数字，自定义）</label><input id="wechatTokenInput" placeholder="与公众号后台服务器配置中的 Token 保持一致"></div>
 <div class="form-group"><label>EncodingAESKey（可选，43位随机字符）</label><input id="wechatAesKey" placeholder="留空则随机生成" maxlength="43"></div>
 <button class="btn btn-primary" onclick="saveWechatConfig()">保存配置</button>
 <button class="btn btn-success" onclick="testWechatUrl()" style="margin-left:8px;">测试 URL 验证</button>
@@ -1591,8 +1591,9 @@ function initWechatView() {
     document.getElementById('welcomeDesc').value = WECHAT_WELCOME.desc || '';
     document.getElementById('welcomeUrl').value = WECHAT_WELCOME.url || '';
   }
-  document.getElementById('wechatTokenInput').value = 'ihangzhou2024';
-  document.getElementById('wechatToken').textContent = 'ihangzhou2024';
+  var wxToken = (CMS_DATA && CMS_DATA.wechatToken) ? String(CMS_DATA.wechatToken) : '';
+  document.getElementById('wechatTokenInput').value = wxToken;
+  document.getElementById('wechatToken').textContent = wxToken || '未设置（请在下方填写并保存）';
   renderWechatKeywords();
   renderShareList();
   renderWechatMenuPreview();

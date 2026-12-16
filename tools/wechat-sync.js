@@ -15,9 +15,13 @@
  *   WX_SECRET=你的公众号AppSecret
  */
 
-const http = require('https');
-const fs = require('fs');
-const path = require('path');
+import https from 'node:https';
+import fs from 'node:fs';
+import path from 'node:path';
+import readline from 'node:readline';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const ARTICLES_DIR = path.join(__dirname, '..', 'articles');
 const INDEX_JSON = path.join(ARTICLES_DIR, 'index.json');
@@ -41,7 +45,7 @@ function loadEnv() {
 // HTTP GET 请求
 function httpsGet(url) {
   return new Promise((resolve, reject) => {
-    http.get(url, res => {
+    https.get(url, res => {
       let data = '';
       res.on('data', chunk => data += chunk);
       res.on('end', () => {
@@ -62,7 +66,7 @@ function httpsPost(url, body) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' }
     };
-    const req = http.request(options, res => {
+    const req = https.request(options, res => {
       let data = '';
       res.on('data', chunk => data += chunk);
       res.on('end', () => {
@@ -328,7 +332,6 @@ async function pickTopic(token, drafts, pickIdx) {
   console.log(`原文摘要: ${topic.digest || '（无）'}`);
   console.log('----------------------------------------\n');
 
-  const readline = require('readline');
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const ask = q => new Promise(r => rl.question(q, r));
 
@@ -479,7 +482,6 @@ async function main() {
       printTopics(drafts);
       if (!drafts.item || !drafts.item.length) return;
 
-      const readline = require('readline');
       const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
       const ask = q => new Promise(r => rl.question(q, r));
 
