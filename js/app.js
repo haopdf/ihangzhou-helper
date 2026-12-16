@@ -59,7 +59,7 @@ window.addEventListener('offline', function () {
 
     // 热门办事（顶部快捷入口）
     hotServices: [
-      { name: "今日限行", icon: "🚗", desc: "尾号限行查询", action: "xianxing", color: "#ef4444" },
+      { name: "社保查询", icon: "🏥", desc: "缴费/报销/个人账户", url: "https://search.zj.gov.cn/api-gateway/jpaas-jsearch-web-server/search?serviceId=YcTOd1ftgC5dxzJ8RhCBN&websiteid=330000000000000&cateid=ShhDNU0SGB3DPrgh3GxyA&p=1&q=%E7%A4%BE%E4%BF%9D", color: "#f97316" },
       { name: "发票抽奖", icon: "🧾", desc: "支付宝/云闪付搜索消费有奖", color: "#f59e0b" },
       { name: "找工作", icon: "💼", desc: "事业单位/国企", url: "https://search.zj.gov.cn/api-gateway/jpaas-jsearch-web-server/search?serviceId=YcTOd1ftgC5dxzJ8RhCBN&websiteid=330000000000000&cateid=ShhDNU0SGB3DPrgh3GxyA&p=1&q=%E6%9C%AC%E4%BA%BA%E6%8B%9B%E8%81%98", color: "#3b82f6" },
       { name: "公积金", icon: "🏠", desc: "查询/提取/贷款", url: "https://gjj.hangzhou.gov.cn/", color: "#10b981" },
@@ -144,7 +144,7 @@ window.addEventListener('offline', function () {
     if (catLoadPromise) return catLoadPromise;
     catLoadPromise = new Promise(function (resolve) {
       var s = document.createElement('script');
-      s.src = 'js/data-categories.min.js?v=b1b6eaba27';
+      s.src = 'js/data-categories.min.js?v=52840eb725';
       s.async = true;
       s.onload = function () {
         var list = window.IHZ_DATA_CATEGORIES;
