@@ -214,6 +214,9 @@ EXCLUDE_FILES = {
     "series-補充.html", "series-batch-17-30.html",
 }
 
+# 按文件名排除的占位/模板/草稿壳文件（不进索引、不进 sitemap）
+EXCLUDE_RE = re.compile(r"占位|模板|草稿|^todo$")
+
 def guess_category(filename):
     """根据文件名推断分类"""
     name = filename.stem  # 不含扩展名
@@ -282,7 +285,7 @@ def main():
     html_files = sorted(ARTICLES_DIR.glob("*.html"))
     
     for f in html_files:
-        if f.name in EXCLUDE_FILES:
+        if f.name in EXCLUDE_FILES or EXCLUDE_RE.search(f.stem):
             skipped.append(f.name)
             continue
         

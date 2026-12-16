@@ -23,6 +23,8 @@ const TODAY = new Date().toISOString().slice(0, 10);
 // 不参与 sitemap 的目录 / 文件
 const SKIP_DIRS = new Set(['node_modules', '.git', 'api', 'articles', 'admin', 'scripts', 'templates', 'assets', 'data', '_templates', '.playwright-cli', 'css', 'js', 'images', '.vercel']);
 const SKIP_FILES = new Set(['sitemap.xml', 'robots.txt']);
+// 占位/模板/草稿壳文件不进 sitemap（与 scripts/rebuild-article-index.py 保持一致）
+const JUNK_FILE_RE = /(占位|模板|草稿|^todo$)/i;
 
 function url(segments) {
   // segments 为相对站点根的路径数组，逐段编码中文
@@ -55,7 +57,7 @@ function walkArticles(dir, rel, acc) {
     const st = fs.statSync(fp);
     const r = rel ? rel + '/' + f : f;
     if (st.isDirectory()) walkArticles(fp, r, acc);
-    else if (f.endsWith('.html')) acc.push(r.replace(/\.html$/, ''));
+    else if (f.endsWith('.html') && !JUNK_FILE_RE.test(f)) acc.push(r.replace(/\.html$/, ''));
   }
   return acc;
 }
