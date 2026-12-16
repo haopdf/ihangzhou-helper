@@ -117,6 +117,16 @@ npx serve .
 1. 在 `articles/` 对应系列目录创建 `*.html`
 2. 在 [articles/index.json](articles/index.json) 增加索引项：`{ slug, title, cat, summary, words }`
 
+也可以直接用生成器（自动编号 + 自动登记索引）：
+```bash
+node tools/article-generator.js --title "标题" --cat "12-热点时事系列" --keywords "关键词1,关键词2" --content body.md
+```
+
+### 发布公众号草稿箱选题
+草稿选题由每日定时任务同步到 [articles/topics.json](articles/topics.json)，
+筛选、改写、生成、回填 `done` 的完整流程见
+[草稿箱选题发布流程](docs/草稿箱选题发布流程.md)。
+
 ### 修改景点数据
 直接编辑 [data/places.json](data/places.json)，运行 `node gen-places.js` 重新生成 place 详情页
 
@@ -127,7 +137,7 @@ npx serve .
 ```bash
 curl -X POST 'https://www.ihangzhou.net/api/content' \
   -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer ihangzhou2024' \
+  -H 'Authorization: Bearer ${CMS_ADMIN_PASSWORD}' \
   -d '{"type":"wechatKeywordsBatch","data":{"keywords":[...]}}'
 ```
 详见 [API 文档](docs/API.md) | [可视化管理后台](/admin/)

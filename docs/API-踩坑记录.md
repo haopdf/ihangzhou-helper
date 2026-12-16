@@ -121,3 +121,41 @@ post({
   'status': 'published',
 })
 ```
+
+---
+
+## 十、工具脚本与索引的坑（2026-12-16）
+
+### 10.1 `tools/*.js` 在 `"type": "module"` 下直接崩溃
+
+仓库 `package.json` 是 `"type": "module"`，但 `tools/article-generator.js`、
+`tools/wechat-sync.js`、`tools/wechat-sync-action.js` 仍用 CommonJS 的
+`require('fs')` / `__dirname`，运行即报
+`ReferenceError: require is not defined in ES module scope`。
+
+处理：统一改为 ESM（`import fs from 'node:fs'`、
+`const __dirname = path.dirname(fileURLToPath(import.meta.url))`）。
+新增工具脚本一律用 ESM 写法。
+
+### 10.2 占位/模板壳文件会进 sitemap 与文章列表
+
+`articles/` 下长期堆积着「非遗类-xx-占位-主题名称」「房产楼市-32-第xx篇文章-模板」
+等空壳文件，它们同时出现在三个地方：`articles/index.json`（文章列表/搜索）、
+`sitemap.xml`（Google 收录）、`/api/articles-index`（频道页相关文章）。
+结果是 50+ 个几乎无内容的页面被公开索引。
+
+处理（三层）：
+
+1. 从 `articles/index.json` 删除这些条目（2026-12-16 删除 51 条）；
+2. `gen-sitemap.js` 的 `walkArticles` 增加文件名排除规则
+   `/(占位|模板|草稿|^todo$)/i`；
+3. `scripts/rebuild-article-index.py` 增加同样的 `EXCLUDE_RE`，
+   避免重建索引时又把它们加回来。
+
+### 10.3 后台微信 Token 被硬编码默认值覆盖
+
+`admin/index.html` 曾把微信配置里的 Token 输入框和展示位直接写成
+`ihangzhou2024`，保存时会把这套公开默认值写回 CMS 配置。
+已改为读 `CMS_DATA.wechatToken`，未配置时留空并提示。
+（同批处理：后台登录页不再显示任何默认管理密码，文档中的
+`Bearer ihangzhou2024` 示例统一替换为 `${CMS_ADMIN_PASSWORD}`。）

@@ -16,8 +16,7 @@
 Authorization: Bearer {CMS_ADMIN_PASSWORD}
 ```
 
-- 默认值：`ihangzhou2024`
-- **生产环境务必在 Vercel → Settings → Environment Variables 修改 `CMS_ADMIN_PASSWORD`**，否则任何人都能发文。
+- **代码内没有默认密码**：必须在 Vercel → Settings → Environment Variables 配置 `CMS_ADMIN_PASSWORD`，未配置时所有写操作返回 401。
 - 读操作（列清单、读文章、读关键词）**不需要**鉴权，公开可访问。
 
 ---
@@ -57,7 +56,7 @@ Content-Type: application/json
 ```bash
 curl -X POST 'https://www.ihangzhou.net/api/articles' \
   -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer ihangzhou2024' \
+  -H 'Authorization: Bearer ${CMS_ADMIN_PASSWORD}' \
   -d '{
     "slug": "xihu-autumn-2026",
     "title": "西湖秋色完全攻略：3 条赏枫路线",
@@ -76,7 +75,7 @@ const resp = await fetch('https://www.ihangzhou.net/api/articles', {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
-    'Authorization': 'Bearer ihangzhou2024'
+    'Authorization': 'Bearer ${CMS_ADMIN_PASSWORD}'
   },
   body: JSON.stringify({
     slug: 'xihu-autumn-2026',
@@ -94,7 +93,7 @@ console.log('文章地址:', r.url);   // https://www.ihangzhou.net/p/xihu-autum
 ```python
 import requests
 r = requests.post('https://www.ihangzhou.net/api/articles',
-    headers={'Authorization': 'Bearer ihangzhou2024'},
+    headers={'Authorization': 'Bearer ${CMS_ADMIN_PASSWORD}'},
     json={
         'slug': 'xihu-autumn-2026',
         'title': '西湖秋色完全攻略',
@@ -205,7 +204,7 @@ Content-Type: application/json
 ```bash
 curl -X POST 'https://www.ihangzhou.net/api/articles' \
   -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer ihangzhou2024' \
+  -H 'Authorization: Bearer ${CMS_ADMIN_PASSWORD}' \
   -d '{
     "reservationId": "rsv_labcde123",
     "slug": "xihu-qiu-2026",
@@ -224,7 +223,7 @@ curl -X POST 'https://www.ihangzhou.net/api/articles' \
 import requests, time
 
 BASE = 'https://www.ihangzhou.net/api/articles'
-HEADERS = {'Authorization': 'Bearer ihangzhou2024'}
+HEADERS = {'Authorization': 'Bearer ${CMS_ADMIN_PASSWORD}'}
 
 def plan_and_publish(title, cat, topics, markdown):
     # ① 查重
@@ -351,7 +350,7 @@ Content-Type: application/json
 ```bash
 curl -X POST 'https://www.ihangzhou.net/api/wechat?action=upsertKeyword' \
   -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer ihangzhou2024' \
+  -H 'Authorization: Bearer ${CMS_ADMIN_PASSWORD}' \
   -d '{
     "keyword": "百富榜",
     "aliases": ["胡润百富榜","富豪榜","中国首富","胡润","胡润榜"],

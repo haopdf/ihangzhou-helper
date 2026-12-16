@@ -8,7 +8,7 @@
 Authorization: Bearer {CMS_ADMIN_PASSWORD}
 ```
 
-默认密码：`ihangzhou2024`（生产环境请通过 Vercel 环境变量 `CMS_ADMIN_PASSWORD` 修改）
+默认密码：**代码内已无内置默认值**。写操作必须已在 Vercel 环境变量配置 `CMS_ADMIN_PASSWORD`，否则一律返回 401。示例中的 `${CMS_ADMIN_PASSWORD}` 请替换为该环境变量的值。
 
 ---
 
@@ -101,7 +101,7 @@ Authorization: Bearer {password}
 ```bash
 curl -X POST 'https://www.ihangzhou.net/api/content' \
   -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer ihangzhou2024' \
+  -H 'Authorization: Bearer ${CMS_ADMIN_PASSWORD}' \
   -d '{
     "type": "wechatKeywordsBatch",
     "data": {
@@ -124,7 +124,7 @@ const resp = await fetch('/api/content', {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
-    'Authorization': 'Bearer ihangzhou2024'
+    'Authorization': 'Bearer ${CMS_ADMIN_PASSWORD}'
   },
   body: JSON.stringify({
     type: 'wechatKeywordsBatch',
@@ -145,7 +145,7 @@ console.log(`新增 ${result.batchResult.added} 个，跳过 ${result.batchResul
 import requests
 
 resp = requests.post('https://www.ihangzhou.net/api/content',
-    headers={'Authorization': 'Bearer ihangzhou2024'},
+    headers={'Authorization': 'Bearer ${CMS_ADMIN_PASSWORD}'},
     json={
         'type': 'wechatKeywordsBatch',
         'data': {

@@ -12,7 +12,7 @@
 | 散弹式页面 | 41 个根 HTML + 25 个 `*-data.js`，新增栏目需同时改 4+ 文件 |
 | 模板不同步 | `index.html` 内联 header 与 `templates/header.html` 脱节 |
 | 临时脚本堆积 | `scripts/` 36 文件，30+ 个 `fix_/update_/rebuild_` 前缀 |
-| 内容污染 | `articles/` 含 9+ 工作流文件、20+ 优化版草稿、10+ 占位空壳 |
+| 内容污染 | `articles/` 含工作流文件、优化版草稿、占位空壳；索引里混入了占位/模板条目（2026-12-16 已清理 51 条，并在索引重建与 sitemap 生成处加了排除规则） |
 | 索引过大 | `articles/index.json` 1.3MB，首屏 fetch 负担重 |
 | API 缺失 | 第三方无法投稿，每次内容更新靠手动导入 |
 
