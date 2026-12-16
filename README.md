@@ -8,7 +8,7 @@ iHangzhou 是一个**双重身份**项目：
 
 1. **独立网站** —— 杭州人的数字生活工具箱 + 本地内容合集
    - 工具入口：限行 / 天气 / 地铁 / 社保 / 公积金 / 摇号 / 油价 ……
-   - 内容栏目：i杭州玩（旅游） / i杭州吃（美食） / i杭州人（杭州故事 2700+ 篇本地深度文章）
+   - 内容栏目：i杭州玩（旅游） / i杭州吃（美食） / i杭州人（杭州故事 近 2700 篇本地深度文章）
 
 2. **微信公众号后台** —— 关键词自动回复
    - 28 个关键词覆盖：数字快捷 / 日常工具 / 场景推荐 / 资讯查询
@@ -20,7 +20,7 @@ iHangzhou 是一个**双重身份**项目：
 - **首页 3 栏目入口**：i杭州玩 / i杭州吃 / i杭州人（对齐"发现杭州美好生活"定位）
 - **8 个刚需快捷工具**：今日限行、天气预报、地铁时刻、违章查询、社保、公积金、今日油价、浙A摇号
 - **13 区县导航 + 区县特色卡片**
-- **全站搜索**：[articles.html](articles.html) 输入关键词即可在 2700+ 篇文章中检索
+- **全站搜索**：[articles.html](articles.html) 输入关键词即可在近 2700 篇文章中检索
 - **PWA 支持**：可安装到手机桌面，Service Worker 离线缓存
 - **暗色模式 + 老人模式**：明暗主题切换、老人模式（大字号高对比）
 - **响应式设计**：移动端优先，桌面端 max-width: 960px
@@ -44,13 +44,13 @@ ihangzhou-helper/
 ├── index.html              # 首页（工具入口 + 3 栏目导航）
 ├── travel.html             # i杭州玩（西湖/古镇/赏花/寺庙/夜景 + 博物馆）
 ├── food.html               # i杭州吃
-├── articles.html           # i杭州人（2700+ 篇文章搜索 + 分类）
+├── articles.html           # i杭州人（近 2700 篇文章搜索 + 分类）
 ├── museum.html             # 博物馆专题（从 travel.html tab 进入）
 ├── district.html           # 13 区县
 ├── channel.html            # 频道页（按分类聚合工具）
 ├── banshi.html / traffic.html / coffee.html / ...  # 频道子页
 ├── place.html              # 地点详情页（动态生成）
-├── articles/               # 2700+ 篇本地文章（按系列分目录）
+├── articles/               # 近 2700 篇本地文章（按系列分目录）
 │   └── index.json          # 文章索引（标题/分类/摘要/字数）
 ├── api/                    # Vercel Serverless Functions
 │   ├── wechat.js           # 公众号回调 + 关键词匹配 + 菜单同步
@@ -91,7 +91,7 @@ npx serve .
 ### Vercel + GitHub 自动部署（推荐）
 
 1. Vercel 导入 GitHub 仓库 [haopdf/ihangzhou-helper](https://github.com/haopdf/ihangzhou-helper)
-2. Framework Preset：`Other` / Build Command：空 / Output：`.`
+2. Framework Preset：`Other`；构建与输出由仓库内 [vercel.json](vercel.json) 声明（`buildCommand: npm run build`、`outputDirectory: .`），无需在面板重复填写
 3. 绑定自定义域名 `www.ihangzhou.net`（Cloudflare DNS）
 4. 配置环境变量（Vercel Dashboard → Settings → Environment Variables）：
    - `WECHAT_TOKEN` —— 公众号签名 Token
@@ -144,7 +144,7 @@ curl -X POST 'https://www.ihangzhou.net/api/content' \
 
 ## 🛠 开发约定
 
-- **HTML/JS/CSS/SW** 文件 `Cache-Control: max-age=0, must-revalidate`，避免 CDN 缓存
+- **HTML/JS/CSS/SW/JSON** 文件 `Cache-Control: no-cache`（已在 vercel.json 配置），确保发布后立刻可见、避免 CDN 旧缓存
 - **静态资源版本号**：`?v=YYYYMMDDa` 形式，每次改动递增
 - **Service Worker 版本**：静态资源更新时同步递增 sw.js 中的版本号
 - **外链**：使用原生 `<a href="url" target="_blank">` 标签，避免移动浏览器弹窗拦截
