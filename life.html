@@ -137,7 +137,7 @@
             '<span class="p-mini-a">›</span></a>';
         }).join('');
       };
-      var q=encodeURIComponent(name+' '+subtitle);
+      var q=encodeURIComponent(name);
       fetch('/api/articles-index?q='+q+'&limit=6')
         .then(function(r){return r.ok?r.json():null;})
         .then(function(j){ if(j&&j.success&&Array.isArray(j.data)) return j.data; throw new Error('api'); })
