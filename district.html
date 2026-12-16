@@ -58,6 +58,12 @@
       -webkit-overflow-scrolling: touch;
     }
     .p-section::-webkit-scrollbar { display: none; }
+    /* PC 宽屏限宽居中（与全站 .content 一致），避免 hero 与内容被拉伸得比其它页面宽 */
+    #listView, #detailView {
+      max-width: 1240px;
+      margin-left: auto;
+      margin-right: auto;
+    }
     .p-badge {
       flex-shrink: 0;
       padding: 6px 16px;
