@@ -144,7 +144,7 @@ window.addEventListener('offline', function () {
     if (catLoadPromise) return catLoadPromise;
     catLoadPromise = new Promise(function (resolve) {
       var s = document.createElement('script');
-      s.src = 'js/data-categories.min.js?v=e975522fe5';
+      s.src = 'js/data-categories.min.js?v=00db169616';
       s.async = true;
       s.onload = function () {
         var list = window.IHZ_DATA_CATEGORIES;
@@ -3579,6 +3579,8 @@ function init() {
   // 暴露全局函数供 index.html / channel.html 调用
   window.openModal = openModal;
   window.closeModal = closeModal;
+  // 供 cat.html 等内嵌页复用：点击无链接条目时弹出详情（原页面脚本不会随 HTML 注入）
+  window.renderItemModal = renderItemModal;
   window.buildXianxingModal = buildXianxingModal;
   window.showLPR = showLPR;
   window.showTide = showTide;

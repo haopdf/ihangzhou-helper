@@ -6,9 +6,9 @@
   <title>杭州今日 · 限行/天气/潮汐/金价一页看全 · iHangzhou</title>
   <meta name="theme-color" content="#0f766e">
   <meta name="description" content="杭州今日：今日限行尾号、杭州天气、钱塘江潮汐、油价金价、办事快查与最新本地资讯，一站聚合。">
-  <link rel="stylesheet" href="css/style.min.css?v=e975522fe5">
-  <script src="js/layout.min.js?v=e975522fe5"></script>
-  <script src="js/breadcrumb.min.js?v=e975522fe5"></script>
+  <link rel="stylesheet" href="css/style.min.css?v=00db169616">
+  <script src="js/layout.min.js?v=00db169616"></script>
+  <script src="js/breadcrumb.min.js?v=00db169616"></script>
   <style>
     .td-hero{position:relative;width:100%;background:linear-gradient(135deg,#0f766e,#134e4a);color:#fff;padding:22px 16px 18px}
     .td-hero h1{margin:0;font-size:22px;font-weight:800;letter-spacing:.5px}
@@ -42,25 +42,9 @@
   <div class="td-hero">
     <h1 id="todayTitle">📅 杭州今日</h1>
     <div class="td-date" id="todayDate">加载中…</div>
-    <div class="td-sub">限行 · 天气 · 潮汐 · 油价金价 · 办事快查，一页看全</div>
+    <div class="td-sub">潮汐 · 办事快查 · 活动新政 · 本地资讯，一页看全（限行/天气/油价/金价见首页「杭州今日」）</div>
   </div>
   <div class="td-body">
-
-    <div class="td-sec">⏱️ 今日速览</div>
-    <div class="td-grid">
-      <a class="td-card" href="traffic.html#xianxing" id="cardXianxing">
-        <div class="k">🚗 今日限行</div><div class="v" id="thXianxing">—</div><div class="s" id="thXianxingSub">尾号规则</div>
-      </a>
-      <a class="td-card" href="https://wttr.in/Hangzhou?lang=zh" target="_blank" rel="noopener noreferrer">
-        <div class="k">⛅ 杭州天气</div><div class="v" id="thWeather">—</div><div class="s" id="thWeatherSub">实时气温</div>
-      </a>
-      <a class="td-card" href="life.html" >
-        <div class="k">⛽ 今日油价</div><div class="v" id="thYoujia">—</div><div class="s">92 / 95 / 98 号</div>
-      </a>
-      <a class="td-card" href="life.html">
-        <div class="k">💰 今日金价</div><div class="v" id="thGold">—</div><div class="s">元/克 · 人民币</div>
-      </a>
-    </div>
 
     <div class="td-sec">🌊 钱塘江潮汐 <a class="more" href="tide.html">全部观潮点 ›</a></div>
     <a class="td-tide" href="tide.html">
@@ -100,60 +84,6 @@
         now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 · ' +
         WEEK[now.getDay()] + ' · 第 ' + weekNo(now) + ' 周';
       if (window.IHZW && IHZW.prependCrumb) IHZW.prependCrumb(document.body, '杭州今日');
-
-      // ===== 今日限行（杭州工作日尾号限行，周末/节假日不限）=====
-      var XX_RULES = { 1: '1和9', 2: '2和8', 3: '3和7', 4: '4和6', 5: '5和0' };
-      var day = now.getDay();
-      var xxEl = document.getElementById('thXianxing');
-      var xxSub = document.getElementById('thXianxingSub');
-      if (day === 0 || day === 6) {
-        xxEl.textContent = '不限行'; xxSub.textContent = '周末 · 非浙A也不限';
-      } else {
-        xxEl.textContent = XX_RULES[day]; xxSub.textContent = '非浙A号牌全限行';
-      }
-
-      // ===== 天气（wttr.in，失败用兜底）=====
-      fetch('https://wttr.in/Hangzhou?format=j1&lang=zh')
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) {
-          var wEl = document.getElementById('thWeather'), sEl = document.getElementById('thWeatherSub');
-          if (d && d.current_condition && d.current_condition[0]) {
-            var c = d.current_condition[0];
-            wEl.textContent = c.temp_C + '°';
-            sEl.textContent = zh(c.weatherDesc[0].value) + ' 体感 ' + c.FeelsLikeC + '°';
-          } else {
-            wEl.textContent = '—'; sEl.textContent = '点击查看实时天气';
-          }
-        })
-        .catch(function () {
-          document.getElementById('thWeather').textContent = '—';
-          document.getElementById('thWeatherSub').textContent = '点击查看实时天气';
-        });
-      function zh(s) {
-        var map = {
-          'Sunny': '晴', 'Clear': '晴', 'Partly cloudy': '局部多云', 'Cloudy': '多云', 'Overcast': '阴',
-          'Mist': '薄雾', 'Fog': '雾', 'Freezing fog': '冻雾', 'Light drizzle': '毛毛雨', 'Patchy rain nearby': '局部有雨',
-          'Patchy light rain': '局部小雨', 'Light rain': '小雨', 'Moderate rain': '中雨', 'Heavy rain': '大雨',
-          'Light snow': '小雪', 'Moderate snow': '中雪', 'Heavy snow': '大雪', 'Light sleet': '雨夹雪',
-          'Thundery outbreaks possible': '或有雷阵雨', 'Patchy light snow': '局部小雪', 'Light freezing rain': '冻雨',
-          'Blowing snow': '风雪', 'Blizzard': '暴雪', 'Rain shower': '阵雨', 'Moderate or heavy rain shower': '中到大阵雨'
-        };
-        return map[s] || s;
-      }
-
-      // ===== 油价（浙江省调价后常见价，实际以发改委公告为准）=====
-      document.getElementById('thYoujia').textContent = '¥7.28';
-
-      // ===== 金价（站内接口，含兜底）=====
-      fetch('/api/tools?action=gold')
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) {
-          var el = document.getElementById('thGold');
-          var g = j && j.data && j.data.gold ? j.data.gold : (j && j.gold ? j.gold : null);
-          if (g && g.cnyPerGram) el.textContent = '¥' + g.cnyPerGram;
-          else el.textContent = '—';
-        })
-        .catch(function () { document.getElementById('thGold').textContent = '—'; });
 
       // ===== 钱塘江潮汐（站内推算接口，含农历与潮级）=====
       fetch('/api/tools?action=tide')

@@ -15,10 +15,10 @@
   <link rel="canonical" href="https://www.ihangzhou.net/cat.html">
   <link rel="manifest" href="manifest.json">
   <title>iHangzhou · 杭州生活栏目</title>
-  <link rel="stylesheet" href="css/style.min.css?v=e975522fe5">
+  <link rel="stylesheet" href="css/style.min.css?v=00db169616">
   <link rel="icon" type="image/png" href="images/logo-mark-96.png">
   <link rel="apple-touch-icon" href="images/logo-mark-192.png">
-  <script src="js/layout.min.js?v=e975522fe5"></script>
+  <script src="js/layout.min.js?v=00db169616"></script>
   <script>
     window.IHZ_PAGE = { title: '杭州栏目', icon: '🧭' };
     window.IZ_SKIP_APP_THEME = true;
@@ -54,9 +54,9 @@
     </div>
   </div>
 
-  <script src="js/cat-data.min.js?v=e975522fe5"></script>
-  <script src="js/app.min.js?v=e975522fe5"></script>
-  <script src="js/analytics.min.js?v=e975522fe5"></script>
+  <script src="js/cat-data.min.js?v=00db169616"></script>
+  <script src="js/app.min.js?v=00db169616"></script>
+  <script src="js/analytics.min.js?v=00db169616"></script>
   <script>
     /* 统一布局（页头 / 页脚导航）——与 travel / banshi 等页一致 */
     if (window.IZ && IZ.layout) {
@@ -296,6 +296,51 @@
         transcludeDest(dest, box);
       }
 
+      /* 内嵌目标页条目点击：目标页自身的脚本不会随 HTML 注入，
+         无链接的 .sitem 会变成「死卡片」。这里按原页面行为补齐：
+         有 action → 执行动作；有 url → 打开链接；否则 → 弹详情（详情取自站内数据） */
+      function bindEmbeddedItems(scope, dest) {
+        if (!scope || scope._izItemsBound) return;
+        scope._izItemsBound = true;
+        scope.addEventListener('click', function (e) {
+          var item = e.target.closest ? e.target.closest('.sitem') : null;
+          if (!item || item.tagName === 'A') return; // <a> 由浏览器原生跳转
+          var action = item.getAttribute('data-action') || '';
+          var url = item.getAttribute('data-url') || '';
+          if (action && window._handleAction) { window._handleAction(action); return; }
+          if (url && window.openUrl) { window.openUrl(url); return; }
+          var nameEl = item.querySelector('.sname');
+          if (!nameEl) return;
+          var descEl = item.querySelector('.sdesc');
+          var name = nameEl.textContent.replace(/\s*\[.*?\]\s*$/, '').trim();
+          if (!name) return;
+          var desc = descEl ? descEl.textContent : '';
+          var show = function () {
+            var found = null, catName = '';
+            var cats = (window._getData && window._getData().categories) || [];
+            cats.forEach(function (c) {
+              (c.items || []).forEach(function (it) {
+                if (it.name === name) { found = it; catName = c.name; }
+              });
+            });
+            if (window.renderItemModal) {
+              window.renderItemModal({
+                name: name, desc: desc, cat: catName,
+                action: found ? (found.action || '') : '',
+                url: found ? (found.url || '') : '',
+                detail: found ? (found.detail || '') : ''
+              });
+            } else {
+              // 兜底：跳到目标页的对应条目（?id= 精确匹配）
+              location.href = String(dest).split('?')[0] + '?id=' + encodeURIComponent(name);
+            }
+          };
+          var cats = (window._getData && window._getData().categories) || [];
+          if (!cats.length && window._ensureCategories) window._ensureCategories().then(show);
+          else show();
+        });
+      }
+
       function transcludeDest(dest, box) {
         var ifr = document.createElement('iframe');
         ifr.setAttribute('aria-hidden', 'true');
@@ -378,6 +423,7 @@
             // 4) 注入本页
             box.innerHTML = '';
             box.appendChild(node);
+            bindEmbeddedItems(box, dest);
             if (rootVars.length) {
               var st = document.createElement('style');
               st.textContent = '#catDestBlock{' + rootVars.join(';') + '}';
