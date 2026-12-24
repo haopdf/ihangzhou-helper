@@ -1,9 +1,19 @@
 [
   {
-    "mediaId": "DKAoLYRrIVZ5hC8jy-xnNaelMIB2CuK6bnKjHl4hcpH5BQrOca7lImWr4IuvASdn",
-    "title": "骑电动车摔倒那半秒手抽不出来：26岁姑娘膝盖碎了，医院一个月20多例",
-    "digest": "萧山26岁姑娘骑电动车摔倒，左膝着地，髌骨粉碎性骨折、髌韧带撕裂。医生说这个月同类住院病例不下20例，最小的20岁。挡风被挡住了两个本能动作：手撑地、脚撑地。摔了以后先别急着扶。",
-    "updateTime": 1797996827,
+    "mediaId": "DKAoLYRrIVZ5hC8jy-xnNWe_wWH0lbLuiw_S3hIbEgm6fMkHvdzhT13YXF4noxjm",
+    "title": "杭州世羽联总决赛四年之约到期：63家公共场馆免费开放、2373万人次，奖杯散了，球场留下了",
+    "digest": "12月13日，2026世界羽联总决赛在杭州奥体收官，四年之约到期。2026年杭州办国际级赛事23项、区县以上660场，新建改建场地2000个，63家公共场馆免费开放全年服务超2373万人次。奖杯会散，球场留下来。",
+    "updateTime": 1798069419,
+    "updateTimeStr": "2026-12-23",
+    "isNew": true,
+    "synced": false,
+    "done": false
+  },
+  {
+    "mediaId": "DKAoLYRrIVZ5hC8jy-xnNQgHVqV69IHjHAOLrkpQbi-FGVBmDPgF1AIL1F6hh-JC",
+    "title": "26、27日两个早晨最冷：冷空气只冷3天，杭州接着连晴两周",
+    "digest": "明天（25日）风最大，26、27日两个早晨最冷，杭州可能出现入冬后气温新低。真正冷的只有三天，之后是超过两周的连晴，一直到1月上旬。老人早晨别赶早，外露水表今晚包一下。",
+    "updateTime": 1798064344,
     "updateTimeStr": "2026-12-23",
     "isNew": true,
     "synced": false,
@@ -15,8 +25,8 @@
     "digest": "12月21日杭州发布支持个体工商户新政，2027年1月4日施行：蓝领公寓租金不高于同地段市场价70%，重点群体可领3000元创业补贴与5000元社保补贴，首次轻微违法不予处罚。111万户小店之外，还有一道护栏没人替你搭。",
     "updateTime": 1797996549,
     "updateTimeStr": "2026-12-23",
-    "isNew": true,
-    "synced": false,
+    "isNew": false,
+    "synced": true,
     "done": false
   },
   {
@@ -25,8 +35,8 @@
     "digest": "杭德市域铁路12月30日开通试运营，26至28日免费试乘3天。线上预约今晚24时截止，24日前还要领到实体券。每张券双向2次，但只在10号线区段、行程须含两地站点。站台认准蓝色地贴等短车。",
     "updateTime": 1797977324,
     "updateTimeStr": "2026-12-22",
-    "isNew": true,
-    "synced": false,
+    "isNew": false,
+    "synced": true,
     "done": false
   },
   {
@@ -165,16 +175,6 @@
     "digest": "还剩10天。在职职工的个税由单位按月代扣，12月31日前不确认2027年度专项附加扣除，1月起就按\"零扣除\"预扣，每月到手少几百。钱不是没了，是要等到后年3月汇算才退回来。",
     "updateTime": 1797851829,
     "updateTimeStr": "2026-12-21",
-    "isNew": false,
-    "synced": true,
-    "done": false
-  },
-  {
-    "mediaId": "DKAoLYRrIVZ5hC8jy-xnNcKJkv7BGN5vLzVTUeSHYil9TqnYrx3ATsdWbRNK6xEZ",
-    "title": "百万一针的抗癌药，明年降到30万",
-    "digest": "浙江医保“十五五”规划：用于血液肿瘤的CAR-T明年起纳入基本医保，价格从超百万降到30万元以下；生育服务包已覆盖144项、61.59万孕产妇受益；65岁以上两慢病在基层配集采药，额度内个人零负担。",
-    "updateTime": 1797739310,
-    "updateTimeStr": "2026-12-20",
     "isNew": false,
     "synced": true,
     "done": false
