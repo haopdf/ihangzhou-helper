@@ -1,9 +1,9 @@
 [
   {
-    "mediaId": "DKAoLYRrIVZ5hC8jy-xnNVQmn09FfQfQhWto9NacKBg_iliw2h_AGQ8LwLBV7GZT",
-    "title": "杭州10元起替你烧菜：菜场买58元河虾，食堂30元做出一桌硬菜",
-    "digest": "拱墅长滨街60号，杭州第一家能代烧的社区食堂：加工费10到50元，60岁以上刷卡打8折。附另一家园区食堂人均15元、9.9元套餐的吃法。",
-    "updateTime": 1798170655,
+    "mediaId": "DKAoLYRrIVZ5hC8jy-xnNco8xxH2yOcC5mf_KDgzapnnBVL1utIlCtrNBLIujSsD",
+    "title": "杭州入境消费入选全国最佳实践案例：退税门槛降到200元，这笔钱会流进你楼下哪家小店",
+    "digest": "商务部第四批最佳实践案例里，杭州是浙江唯一入选城市。退税起退点从500元降到200元，前三季度机场退税单票平均验核金额从3.66万降到1.26万——外国人的钱正在变小、变多笔，最后结账的可能就是你楼下那家店。",
+    "updateTime": 1798240117,
     "updateTimeStr": "2026-12-25",
     "isNew": true,
     "synced": false,
@@ -13,10 +13,50 @@
     "mediaId": "DKAoLYRrIVZ5hC8jy-xnNWRqzvPF61uq9g-DgVYNytuaOfDgW2KYzr_fcIhmE2UQ",
     "title": "杭州3196路公交12月24日停运：江东大桥上再无常规公交",
     "digest": "3196路12月24日停运，江东大桥从此没有常规公交经过。临江、前进两个片区怎么换地铁8号线，新开的3181、3182怎么坐，一条条写清。",
-    "updateTime": 1798168386,
+    "updateTime": 1798239773,
+    "updateTimeStr": "2026-12-25",
+    "isNew": false,
+    "synced": true,
+    "done": false
+  },
+  {
+    "mediaId": "DKAoLYRrIVZ5hC8jy-xnNQjGFNjvKJVX89stmkjY6c-LKs1Ve8TS5-7fxO9KQkoi",
+    "title": "杭州发300万元演艺消费券！领取使用攻略",
+    "digest": "总额300万元的杭州演艺消费券正式发布！打开飞猪或大麦APP搜索“杭州演艺消费券”即可申领，覆盖全市各大剧场、精品剧目及演艺新空间。这篇帮你理清领取渠道、使用范围和杭州31个街头演艺精品点位推荐。",
+    "updateTime": 1798239668,
     "updateTimeStr": "2026-12-25",
     "isNew": true,
     "synced": false,
+    "done": false
+  },
+  {
+    "mediaId": "DKAoLYRrIVZ5hC8jy-xnNZvBOLoUvMTh7NnFjrgEaKKMB6wTSerh3kYqr3VaHn0T",
+    "title": "发烧18天退烧后不会走路，杭州6岁孩子查出10万分之1.5的脑炎",
+    "digest": "6岁童童（化名）流感退烧后话变少、叫名字没反应、路也不会走，智力运动语言社交退到幼儿水平。医生说是病毒感染后自身免疫性脑炎，及时治疗约80%功能恢复良好。",
+    "updateTime": 1798237022,
+    "updateTimeStr": "2026-12-25",
+    "isNew": true,
+    "synced": false,
+    "done": false
+  },
+  {
+    "mediaId": "DKAoLYRrIVZ5hC8jy-xnNbXzTIDcvt6_6htMzuBk1bjmI8exCo3xu_M_1_2lxUXC",
+    "title": "杭州益联保1月31日截止：150元保一年，最高赔486万",
+    "digest": "起付线降到6000元，连续两年投保无理赔再降到5000元；升级版保额提至486万元，质子重离子0起付线。不限年龄、不限病史、免体检，1月31日24时前可参保。",
+    "updateTime": 1798237013,
+    "updateTimeStr": "2026-12-25",
+    "isNew": true,
+    "synced": false,
+    "done": false
+  },
+  {
+    "mediaId": "DKAoLYRrIVZ5hC8jy-xnNVQmn09FfQfQhWto9NacKBg_iliw2h_AGQ8LwLBV7GZT",
+    "title": "杭州10元起替你烧菜：菜场买58元河虾，食堂30元做出一桌硬菜",
+    "digest": "拱墅长滨街60号，杭州第一家能代烧的社区食堂：加工费10到50元，60岁以上刷卡打8折。附另一家园区食堂人均15元、9.9元套餐的吃法。",
+    "updateTime": 1798170655,
+    "updateTimeStr": "2026-12-25",
+    "isNew": false,
+    "synced": true,
     "done": false
   },
   {
@@ -25,8 +65,8 @@
     "digest": "杭州哈啰、青桔、美团三家首批共2万辆共享单车已装防风手套，优先铺在商圈、地铁口、医院、学校。三款设计不同：长距离通勤选哈啰厚实款，地铁接驳选青桔宽开口，频繁掏手机选美团半开放。",
     "updateTime": 1798162862,
     "updateTimeStr": "2026-12-25",
-    "isNew": true,
-    "synced": false,
+    "isNew": false,
+    "synced": true,
     "done": false
   },
   {
@@ -35,8 +75,8 @@
     "digest": "杭州地铁2027校招12月27日截止，菁彩生20人本科可报、司机大专就行；市属16家医院138个岗12月31日17时截止；另有摄影出版社12月28日、国航浙江12月31日、海康威视滚动招，附门槛和报名入口。",
     "updateTime": 1798162457,
     "updateTimeStr": "2026-12-25",
-    "isNew": true,
-    "synced": false,
+    "isNew": false,
+    "synced": true,
     "done": false
   },
   {
@@ -45,8 +85,8 @@
     "digest": "杭州在招兼职：美团居家客服综合时薪20—40元、18—60周岁可报；海底捞门店25元/时、学历不限；瑞幸咖啡师24—27元/时。附班段、要求和报名入口，还有三个避坑提醒。",
     "updateTime": 1798162131,
     "updateTimeStr": "2026-12-25",
-    "isNew": true,
-    "synced": false,
+    "isNew": false,
+    "synced": true,
     "done": false
   },
   {
@@ -55,8 +95,8 @@
     "digest": "西溪湿地旁的飞碟馆，免费、个人免预约。周二至周日9:00—16:30，16:00停止入场，周一休馆。B1有32.5米巨幕，二楼457件标本加两爬活体，一楼免费盖章。地铁3号线东岳站B口步行约600米。",
     "updateTime": 1798161991,
     "updateTimeStr": "2026-12-25",
-    "isNew": true,
-    "synced": false,
+    "isNew": false,
+    "synced": true,
     "done": false
   },
   {
@@ -65,8 +105,8 @@
     "digest": "冬天湿冷没处去？杭州这4个馆全免费：浙江省博物馆之江馆（免预约刷身份证）、杭州国家版本馆（工作日免预约）、良渚博物院（带证件直接进）、中国动漫博物馆（免预约）。附开放时间、闭馆日、地铁怎么走。",
     "updateTime": 1798161958,
     "updateTimeStr": "2026-12-25",
-    "isNew": true,
-    "synced": false,
+    "isNew": false,
+    "synced": true,
     "done": false
   },
   {
@@ -75,8 +115,8 @@
     "digest": "灵隐飞来峰免票满一年接待1110万人次。浙江现有4个真免费的5A：灵隐飞来峰、衢州江郎山（免到2027年3月31日）、南浔古镇、绍兴鲁迅故里，每处附开放时间、预约入口和还要花钱的地方。",
     "updateTime": 1798161867,
     "updateTimeStr": "2026-12-25",
-    "isNew": true,
-    "synced": false,
+    "isNew": false,
+    "synced": true,
     "done": false
   },
   {
@@ -85,8 +125,8 @@
     "digest": "2027年元旦1月1日至3日放假不调休，高速不免费。按国发〔2012〕37号，免费只覆盖春节、清明、劳动节、国庆四个节假日。春节2月5日至13日九天免费。",
     "updateTime": 1798160168,
     "updateTimeStr": "2026-12-25",
-    "isNew": true,
-    "synced": false,
+    "isNew": false,
+    "synced": true,
     "done": false
   },
   {
@@ -95,8 +135,8 @@
     "digest": "今天12月25日查到的杭州出发含税最低价：飞桂林12月26日450元、31日545元，飞成都31日462元，飞哈尔滨869元起。另附燃油附加费标准与三个省钱办法。",
     "updateTime": 1798160158,
     "updateTimeStr": "2026-12-25",
-    "isNew": true,
-    "synced": false,
+    "isNew": false,
+    "synced": true,
     "done": false
   },
   {
@@ -105,8 +145,8 @@
     "digest": "12月24日24时起浙江油价下调，汽油每吨降275元、柴油降270元。92号7.77元/升、95号8.26元、0号柴油7.44元，50升油箱加满省10元左右。98号实行市场调节价。",
     "updateTime": 1798160147,
     "updateTimeStr": "2026-12-25",
-    "isNew": true,
-    "synced": false,
+    "isNew": false,
+    "synced": true,
     "done": false
   },
   {
@@ -115,8 +155,8 @@
     "digest": "元旦三天断桥注定人从众。往西过杨公堤，浴鹄湾、乌龟潭、茅家埠、三台阁门票全0元，从湖边走到山顶约2小时，地铁公交都到，不用预约。附帐篷规矩和于谦祠闭馆日。",
     "updateTime": 1798158493,
     "updateTimeStr": "2026-12-25",
-    "isNew": true,
-    "synced": false,
+    "isNew": false,
+    "synced": true,
     "done": false
   },
   {
@@ -125,8 +165,8 @@
     "digest": "12月28日起铁路客运价格新规施行：商务座起步按100公里算，短途商务座从30元跳到200元；退改签费尾数改向下取整，有的能少收5毛。退票分档、儿童学生票折扣也写清了。",
     "updateTime": 1798158359,
     "updateTimeStr": "2026-12-25",
-    "isNew": true,
-    "synced": false,
+    "isNew": false,
+    "synced": true,
     "done": false
   },
   {
@@ -135,8 +175,8 @@
     "digest": "2027年杭州公园年卡开始办：首次50元续办40元，12个公园全年通用。三件事变了：飞来峰2026年起不再纳入年卡、2027年起游西溪湿地要补15元、湖中三岛和登塔本来就不通用。持卡还能享千岛湖免门票。",
     "updateTime": 1798157131,
     "updateTimeStr": "2026-12-25",
-    "isNew": true,
-    "synced": false,
+    "isNew": false,
+    "synced": true,
     "done": false
   },
   {
@@ -145,8 +185,8 @@
     "digest": "良渚古城遗址公园全价60元，杭州市民刷市民码、社保码或身份证免费，瑶山、老虎岭同样；植物园每天16:30到次日8:30免费开放；超山梅花季过后杭州市民免费；飞来峰2025年12月起免票预约，但2026年起不再进公园年卡。",
     "updateTime": 1798157037,
     "updateTimeStr": "2026-12-25",
-    "isNew": true,
-    "synced": false,
+    "isNew": false,
+    "synced": true,
     "done": false
   },
   {
@@ -155,48 +195,8 @@
     "digest": "9号线二期最快2027年1月底通车，比原计划提前近一年。10公里7站：康信路、兴元路、康泰路、泉漳、兴盛路、港北路、塘栖。塘栖站是唯一特色站，拱券取自广济桥，4个出口位置已能对上号。",
     "updateTime": 1798156620,
     "updateTimeStr": "2026-12-24",
-    "isNew": true,
-    "synced": false,
-    "done": false
-  },
-  {
-    "mediaId": "DKAoLYRrIVZ5hC8jy-xnNXNu36Qa6yr-1gAwlZHkl3RZN9-RBnEG5sBm0BOXKvMk",
-    "title": "650万车次从此自己掏钱：杭徽高速1月1日零时恢复收费",
-    "digest": "临安区公告：杭徽高速临安段差异化收费2027年1月1日0时起恢复，ETC记账卡浙A浙M一类客车不再免费。余杭同日公告杭长高速同步恢复。替代：地铁16号线、381路、599路。",
-    "updateTime": 1798156594,
-    "updateTimeStr": "2026-12-24",
-    "isNew": true,
-    "synced": false,
-    "done": false
-  },
-  {
-    "mediaId": "DKAoLYRrIVZ5hC8jy-xnNa9dn3vq_b4HwcIHo6njYPSnygdeqwg7bjhp4ytCPf2T",
-    "title": "千岛湖门票免费5个月，船票还打7折",
-    "digest": "2026年11月1日至2027年3月31日，千岛湖中心湖区、东南湖区大门票全免，游船艇费7折。今年新增水上观光巴士7条线路、随坐随下，不用再赶固定船班。顺手再给两笔：灵隐飞来峰预约免费、66潮玩卡156元五大景区各玩一次加10次免费地铁。",
-    "updateTime": 1798156079,
-    "updateTimeStr": "2026-12-24",
-    "isNew": true,
-    "synced": false,
-    "done": false
-  },
-  {
-    "mediaId": "DKAoLYRrIVZ5hC8jy-xnNZwG2PR-XaQq331YedLF8-loQ140oeG7lFEQTPNja0Zi",
-    "title": "6.5万㎡，站得下上万人：富阳秦望广场全面开放",
-    "digest": "富春江边这块地画了十年：秦望广场总面积约6.5万㎡，12月15日局部开放，12月23日览秀城、江边绿道同步开放后全面成形。四条走廊各有走法，47米挑桥、音乐喷泉、老广场的小鸭子都回来了。地铁6号线转公交可达。",
-    "updateTime": 1798156062,
-    "updateTimeStr": "2026-12-24",
-    "isNew": true,
-    "synced": false,
-    "done": false
-  },
-  {
-    "mediaId": "DKAoLYRrIVZ5hC8jy-xnNUj8nRRQVKkVWsEvdTbGjUx49T6G9BZN_XwUiI-S0-Ns",
-    "title": "杭钢公园今天多了座山：故宫200只猫住进筒仓",
-    "digest": "12月25日，杭钢公园马岭山青创园正式开放，马岭山小镇+焦炉院子。六只友人筒任意门、故宫200多只猫化身19个国风角色，展到2027年2月24日；浙味年货节连开10天，冰雪嘉年华到2月21日；南门口到焦炉院子有六个拍照点。",
-    "updateTime": 1798155987,
-    "updateTimeStr": "2026-12-24",
-    "isNew": true,
-    "synced": false,
+    "isNew": false,
+    "synced": true,
     "done": false
   }
 ]
